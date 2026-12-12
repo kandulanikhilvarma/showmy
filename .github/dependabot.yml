@@ -10,6 +10,13 @@ updates:
       tooling:
         patterns: ["eslint", "typescript", "tailwindcss", "@tailwindcss/*", "@types/node"]
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint (via eslint-config-next) supports TypeScript < 6.1.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # Types track the Node runtime (22 in CI and engines).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
