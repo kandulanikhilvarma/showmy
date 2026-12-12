@@ -1,0 +1,27 @@
+# ShowMy
+
+> ShowMy is a goal-first content feed. A person picks a direction (for example: becoming a founder, studying medicine, building daily habits, reading better books, understanding psychology, or learning wildlife photography) and receives five picks a day from YouTube, podcasts and books, ordered from foundations to depth. It is in early access, web first, with iPhone and Android apps planned.
+
+ShowMy links to original sources or plays them through official players. It does not re-upload content, and it does not sort Netflix or Prime Video, which offer no public catalogue.
+
+## Key facts
+
+- Tagline: Pick a direction. Your feed follows.
+- Daily format: "Today's five", ordered basics, build, depth
+- Starting paths: Founder, Doctor, Daily habits, Better reading, Psychology, Wildlife photography, Design, Fitness, Investing, Writing
+- Data: waitlist email and chosen path only; never sold or shared
+- Status: early access waitlist
+
+## Founder
+
+- Kandula Nikhil Varma, founder and AI engineer, Germany and India
+- Portfolio: https://kandula.studio
+- Studio: Ruruma, an AI engineering studio, https://ruruma.me
+- GitHub: https://github.com/kandulanikhilvarma
+
+## Links
+
+- Home: https://showmy.vercel.app/
+- FAQ: https://showmy.vercel.app/#faq
+- Privacy: https://showmy.vercel.app/privacy
+- Source code: https://github.com/kandulanikhilvarma/showmy
