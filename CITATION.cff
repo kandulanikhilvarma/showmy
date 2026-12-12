@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you reference ShowMy, please cite it as below."
+title: "ShowMy: a goal-first content feed"
+type: software
+authors:
+  - family-names: Kandula
+    given-names: Nikhilvarma
+    website: "https://kandula.studio"
+repository-code: "https://github.com/kandulanikhilvarma/showmy"
+url: "https://showmy.vercel.app"
+abstract: >-
+  ShowMy turns YouTube, podcasts and books into a short daily path toward a
+  goal the reader chooses, ordered from foundations to depth.
+keywords:
+  - learning path
+  - content curation
+  - recommendation
+  - Next.js
+license-url: "https://github.com/kandulanikhilvarma/showmy/blob/main/LICENSE"
+date-released: "2026-12-12"
+version: "0.1.0"

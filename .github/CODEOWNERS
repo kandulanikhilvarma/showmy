@@ -1,0 +1,6 @@
+* @kandulanikhilvarma
+
+# Paths where a mistake reaches real people or their data.
+/src/app/actions.ts  @kandulanikhilvarma
+/src/lib/supabase.ts @kandulanikhilvarma
+/supabase/           @kandulanikhilvarma
