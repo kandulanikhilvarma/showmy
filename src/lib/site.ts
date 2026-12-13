@@ -12,7 +12,6 @@ export const founder = {
   role: "Founder & AI engineer",
   location: "Germany & India",
   motto: "I build the thing, then I ship it.",
-  portrait: "/founder/nk-portrait.webp",
   links: {
     studio: "https://kandula.studio",
     about: "https://kandula.studio/about/",

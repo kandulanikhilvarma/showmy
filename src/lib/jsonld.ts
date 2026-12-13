@@ -24,7 +24,6 @@ export function siteGraph() {
         jobTitle: founder.role,
         homeLocation: founder.location,
         url: founder.links.studio,
-        image: `${site.url}${founder.portrait}`,
         worksFor: [
           { "@id": id("org") },
           { "@type": "Organization", name: "Ruruma", url: founder.links.ruruma },
