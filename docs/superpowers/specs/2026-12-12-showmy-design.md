@@ -67,7 +67,7 @@ then detail.
 5. How it works: choose a path · get Today's five · keep a shelf and see progress.
 6. Sources: YouTube, podcasts, books, with credit staying with creators.
 7. Principles: no selling data, no infinite scroll, you can change your path.
-8. Founder: portrait, short bio, links to kandula.studio and ruruma.me.
+8. Founder: short bio (no photo without the owner's say-so), links to kandula.studio and ruruma.me.
 9. FAQ: written as direct answers so search and answer engines can quote them.
 10. Closing waitlist CTA, then footer.
 

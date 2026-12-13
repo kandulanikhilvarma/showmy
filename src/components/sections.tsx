@@ -362,17 +362,7 @@ export function Founder() {
   ];
   return (
     <section id="founder" className="container-x pt-28 sm:pt-40 lg:pt-48">
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
-        <div className="btn-soft rounded-xl border border-line/70 bg-card/80 p-2">
-          <Image
-            src={founder.portrait}
-            alt={`Portrait of ${founder.name}`}
-            width={640}
-            height={640}
-            sizes="(min-width: 1024px) 352px, 100vw"
-            className="aspect-square w-full rounded-lg object-cover"
-          />
-        </div>
+      <div className="max-w-3xl">
         <div>
           <MonoLabel>Founder</MonoLabel>
           <TwoTone
