@@ -7,20 +7,42 @@ import type { WaitlistState } from "@/lib/waitlist";
 
 const initial: WaitlistState = { status: "idle" };
 
-export function WaitlistForm({ id }: { id: string }) {
+const tones = {
+  ink: {
+    bar: "bg-ink text-card btn-raised",
+    field: "text-card placeholder:text-card/55",
+    select: "border-card/15 text-card/80",
+    button: "bg-card text-ink btn-soft hover:bg-paper",
+    ok: "border-line bg-moss-soft text-moss",
+    error: "text-clay",
+  },
+  dusk: {
+    bar: "bg-dusk-2 text-dusk-ink border border-dusk-line",
+    field: "text-dusk-ink placeholder:text-dusk-muted",
+    select: "border-dusk-line text-dusk-ink/80",
+    button: "bg-dusk-ink text-dusk btn-soft hover:bg-card",
+    ok: "border-dusk-line bg-dusk-2 text-dusk-ink",
+    error: "text-clay",
+  },
+} as const;
+
+export function WaitlistForm({ id, tone = "ink" }: { id: string; tone?: keyof typeof tones }) {
   const [state, action, pending] = useActionState(joinWaitlist, initial);
+  const t = tones[tone];
 
   if (state.status === "ok") {
     return (
-      <p role="status" className="rounded-2xl border border-line bg-moss-soft px-5 py-4 text-moss">
+      <p role="status" className={`rounded-md border px-5 py-4 text-[0.95rem] ${t.ok}`}>
         You&rsquo;re on the list. We&rsquo;ll write once, when early access opens.
       </p>
     );
   }
 
   return (
-    <form action={action} className="@container w-full max-w-xl">
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-[1.25rem] border border-line bg-paper p-2 shadow-[0_1px_0_rgba(0,0,0,0.03),0_12px_32px_-18px_rgba(21,19,15,0.35)] @lg:grid-cols-[1fr_auto_auto]">
+    <form action={action} className="@container w-full max-w-xl text-left">
+      <div
+        className={`grid grid-cols-[1fr_auto] items-center gap-1 rounded-md p-1 @lg:grid-cols-[1fr_auto_auto] ${t.bar}`}
+      >
         <label htmlFor={`${id}-email`} className="sr-only">
           Email address
         </label>
@@ -31,7 +53,7 @@ export function WaitlistForm({ id }: { id: string }) {
           required
           autoComplete="email"
           placeholder="you@example.com"
-          className="col-span-2 min-w-0 rounded-xl bg-transparent px-4 py-3 text-base text-ink placeholder:text-muted focus:outline-none @lg:col-span-1"
+          className={`col-span-2 h-11 min-w-0 rounded-[4px] bg-transparent px-3.5 text-[0.95rem] focus:outline-none @lg:col-span-1 ${t.field}`}
         />
         <label htmlFor={`${id}-path`} className="sr-only">
           Your path (optional)
@@ -40,11 +62,13 @@ export function WaitlistForm({ id }: { id: string }) {
           id={`${id}-path`}
           name="path"
           defaultValue=""
-          className="rounded-xl border border-line bg-oat px-3 py-3 text-sm text-ink-2 focus:outline-none"
+          className={`h-11 rounded-[4px] border-l bg-transparent px-3 text-sm focus:outline-none ${t.select}`}
         >
-          <option value="">Any path</option>
+          <option value="" className="bg-card text-ink">
+            Any path
+          </option>
           {paths.map((p) => (
-            <option key={p.slug} value={p.slug}>
+            <option key={p.slug} value={p.slug} className="bg-card text-ink">
               {p.title}
             </option>
           ))}
@@ -53,12 +77,12 @@ export function WaitlistForm({ id }: { id: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-signal-ink transition-[transform,opacity] hover:-translate-y-px active:translate-y-0 disabled:opacity-60"
+          className={`h-11 whitespace-nowrap rounded-[4px] px-4 text-[0.9375rem] font-medium transition-colors disabled:opacity-60 ${t.button}`}
         >
           {pending ? "Joining…" : "Join the waitlist"}
         </button>
       </div>
-      <p aria-live="polite" className="mt-3 min-h-5 px-2 text-sm text-signal">
+      <p aria-live="polite" className={`mt-2 min-h-5 px-1 text-sm ${t.error}`}>
         {state.status === "error" ? state.message : ""}
       </p>
     </form>

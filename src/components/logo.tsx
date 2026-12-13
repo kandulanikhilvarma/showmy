@@ -9,18 +9,18 @@ export function LogoMark({ className }: { className?: string }) {
         strokeLinecap="round"
       />
       <circle cx="8" cy="24.5" r="2.8" fill="currentColor" />
-      <circle cx="23.6" cy="8.6" r="4.2" fill="none" stroke="var(--signal)" strokeWidth="2.4" />
-      <circle cx="23.6" cy="8.6" r="1.4" fill="var(--signal)" />
+      <circle cx="23.6" cy="8.6" r="4.2" fill="none" stroke="var(--moss)" strokeWidth="2.4" />
+      <circle cx="23.6" cy="8.6" r="1.4" fill="var(--moss)" />
     </svg>
   );
 }
 
-export function Logo() {
+export function Logo({ className = "text-ink" }: { className?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-ink">
-      <LogoMark className="size-7" />
-      <span className="font-display text-[1.5rem] leading-none tracking-[-0.02em]">
-        Show<em className="text-signal">my</em>
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+      <LogoMark className="size-6" />
+      <span className="font-serif text-[1.375rem] font-medium leading-none tracking-[-0.02em]">
+        show<span className="text-moss">my</span>
       </span>
     </span>
   );

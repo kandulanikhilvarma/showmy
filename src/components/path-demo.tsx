@@ -18,8 +18,8 @@ const feed: Item[] = [
 ];
 
 const today = feed.filter((i) => i.stage).sort((a, b) => a.stage! - b.stage!);
-const steps = ["Path: Founder", "Off-path hidden", "Basics to depth"] as const;
-const stageName = { 1: "Basics", 2: "Build", 3: "Depth" } as const;
+const steps = ["path: founder", "off-path: hidden", "order: basics → depth"] as const;
+const stageName = { 1: "basics", 2: "build", 3: "depth" } as const;
 const HOLD = [1600, 1800, 1800, 3600];
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -44,19 +44,24 @@ export function PathDemo() {
   const rows = done ? today : feed;
 
   return (
-    <figure className="relative w-full">
-      <div className="overflow-hidden rounded-[1.75rem] border border-line bg-paper shadow-[0_40px_80px_-40px_rgba(21,19,15,0.45)]">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <span className="font-display text-lg italic text-ink">{done ? "Today’s five" : "Your feed"}</span>
-          <span className="text-xs tabular-nums text-muted">{done ? "5 picks · 148 min" : "8 items · endless"}</span>
+    <figure className="float-shadow w-full overflow-hidden rounded-xl border border-line/70 bg-card/92 backdrop-blur-md">
+      <div>
+        <div className="flex items-center justify-between gap-3 border-b border-line/70 px-4 py-2.5 font-mono text-[0.75rem] text-muted">
+          <span className="flex items-center gap-2">
+            <svg viewBox="0 0 12 14" className="h-3.5 w-3" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="M1.5.5h6l3 3v10h-9z M7.5.5v3h3" />
+            </svg>
+            {done ? "today.five" : "feed.endless"}
+          </span>
+          <span className="tabular-nums">{done ? "5 picks · 148 min" : "8 items · no end"}</span>
         </div>
 
-        <ul className="flex flex-wrap gap-2 px-5 pt-4" aria-label="Sorting steps">
+        <ul className="flex flex-wrap gap-1.5 px-4 pt-3" aria-label="Sorting steps">
           {steps.map((s, i) => (
             <li
               key={s}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-500 ${
-                step > i ? "border-signal bg-signal-soft text-signal" : "border-line text-muted"
+              className={`rounded-[4px] border px-2 py-0.5 font-mono text-[0.6875rem] transition-colors duration-500 ${
+                step > i ? "border-moss/40 bg-moss-soft text-moss" : "border-line/70 text-muted"
               }`}
             >
               {s}
@@ -64,33 +69,40 @@ export function PathDemo() {
           ))}
         </ul>
 
-        <ol key={done ? "today" : "feed"} className="demo-fade space-y-1 p-3">
+        <ol key={done ? "today" : "feed"} className="demo-fade py-3 font-mono text-[0.8125rem]">
           {rows.map((item) => {
             const off = !item.stage && step >= 2;
+            const added = done && item.stage;
             return (
               <li
                 key={item.title}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-opacity duration-500 ${
-                  off ? "opacity-25" : ""
-                } ${done ? "bg-oat/60" : ""}`}
+                className={`grid grid-cols-[1.75rem_4.5rem_1fr_auto] items-center gap-2 py-1.5 pr-4 transition-colors duration-500 ${
+                  off ? "bg-clay-soft/70 text-muted" : added ? "bg-moss-soft/70" : ""
+                }`}
               >
-                <span className="w-16 shrink-0 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted">
-                  {item.kind}
+                <span
+                  aria-hidden="true"
+                  className={`text-center ${off ? "text-clay" : added ? "text-moss" : "text-muted/50"}`}
+                >
+                  {off ? "−" : added ? "+" : " "}
                 </span>
-                <span className={`flex-1 text-sm text-ink ${off ? "line-through" : ""}`}>{item.title}</span>
-                {done && item.stage ? (
-                  <span className="rounded-full bg-moss-soft px-2 py-0.5 text-[0.7rem] font-medium text-moss">
-                    {stageName[item.stage]}
-                  </span>
+                <span className="text-[0.6875rem] uppercase tracking-[0.06em] text-muted">{item.kind}</span>
+                <span className={`truncate font-sans text-[0.8125rem] ${off ? "line-through" : "text-ink"}`}>
+                  {item.title}
+                </span>
+                {added ? (
+                  <span className="text-[0.6875rem] text-moss">{stageName[item.stage!]}</span>
                 ) : (
-                  <span className="text-xs tabular-nums text-muted">{item.mins} min</span>
+                  <span className="text-[0.6875rem] tabular-nums text-muted">{item.mins}m</span>
                 )}
               </li>
             );
           })}
         </ol>
       </div>
-      <figcaption className="mt-3 text-center text-xs text-muted">Illustration. Titles are examples.</figcaption>
+      <figcaption className="border-t border-line/70 px-4 py-2 font-mono text-[0.6875rem] text-muted">
+        Illustration. Titles are examples.
+      </figcaption>
     </figure>
   );
 }

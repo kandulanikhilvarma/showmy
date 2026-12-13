@@ -1,58 +1,136 @@
 import Image from "next/image";
 import { faq, founder, paths } from "@/lib/site";
+import { Marquee } from "./marquee";
 import { PathDemo } from "./path-demo";
 import { WaitlistForm } from "./waitlist-form";
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-signal">{children}</p>;
-}
+/* Shared pieces ---------------------------------------------------------- */
 
-function H2({ children }: { children: React.ReactNode }) {
+function TwoTone({
+  lead,
+  rest,
+  as: Tag = "h2",
+  className = "text-[clamp(2.2rem,4.2vw,3.25rem)] leading-[1.06] tracking-[-0.018em]",
+}: {
+  lead: string;
+  rest?: string;
+  as?: "h1" | "h2";
+  className?: string;
+}) {
   return (
-    <h2 className="font-display text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[1.02] tracking-[-0.025em] text-ink text-balance">
-      {children}
-    </h2>
+    <Tag className={`font-serif font-medium text-ink text-balance ${className}`}>
+      {lead}
+      {rest ? (
+        <>
+          <br />
+          <span className="text-muted">{rest}</span>
+        </>
+      ) : null}
+    </Tag>
   );
 }
 
+function Badge({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="btn-soft inline-flex items-center gap-2 rounded-full border border-line/70 bg-card/75 py-1 pl-1.5 pr-3 text-[0.8125rem] text-ink-2 backdrop-blur-sm">
+      <span className="grid size-5 place-items-center rounded-full bg-moss text-card">
+        <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="M2.5 6.2 5 8.5l4.5-5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      {children}
+    </p>
+  );
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="btn-soft inline-flex items-center gap-2 rounded-full border border-line/70 bg-card/75 px-3 py-1.5 text-[0.8125rem] text-ink-2 backdrop-blur-sm">
+      <span className="size-1.5 rounded-full bg-moss" />
+      {children}
+    </li>
+  );
+}
+
+function Painting({ src, priority = false, sizes = "100vw" }: { src: string; priority?: boolean; sizes?: string }) {
+  return (
+    <Image src={src} alt="" fill priority={priority} sizes={sizes} className="-z-10 object-cover" />
+  );
+}
+
+function MonoLabel({ children }: { children: React.ReactNode }) {
+  return <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-muted">{children}</p>;
+}
+
+/* Hero ------------------------------------------------------------------- */
+
 export function Hero() {
   return (
-    <section className="container-x grid items-center gap-14 pb-20 pt-16 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
-      <div>
-        <Eyebrow>Early access · Web first</Eyebrow>
-        <h1 className="font-display text-[clamp(3rem,8vw,6.4rem)] leading-[0.95] tracking-[-0.035em] text-ink">
-          Pick a direction.
-          <br />
-          <em className="text-signal">Your feed follows.</em>
-        </h1>
-        <p className="mt-7 max-w-lg text-lg leading-relaxed text-ink-2 text-pretty">
-          ShowMy turns YouTube, podcasts and books into a short daily path toward who you want to become. Five
-          picks a day, in an order that builds.
-        </p>
-        <div className="mt-9">
-          <WaitlistForm id="hero" />
+    <section className="container-x pt-3">
+      <div className="relative isolate grid min-h-[min(calc(100svh-6.5rem),46rem)] items-center gap-10 overflow-hidden rounded-2xl px-5 py-12 sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:px-14">
+        <Painting src="/art/road.webp" priority />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-paper/90 via-paper/55 to-transparent lg:from-paper/80 lg:via-paper/30"
+        />
+        <div>
+          <Badge>Early access · Web first</Badge>
+          <TwoTone
+            as="h1"
+            lead="Pick a direction."
+            rest="Your feed follows."
+            className="mt-6 text-[clamp(2.5rem,5.2vw,3.6rem)] leading-[1.04] tracking-[-0.022em]"
+          />
+          <p className="mt-5 max-w-md text-[1.125rem] leading-relaxed text-ink-2 text-pretty">
+            Five picks a day from YouTube, podcasts and books, in an order that builds toward who you want to become.
+          </p>
+          <div className="mt-8">
+            <WaitlistForm id="hero" />
+          </div>
+        </div>
+        <div className="w-full max-w-md justify-self-center lg:justify-self-end">
+          <PathDemo />
         </div>
       </div>
-      <PathDemo />
     </section>
   );
 }
 
+/* Proof strip ------------------------------------------------------------ */
+
 export function PathsStrip() {
-  const row = [...paths, ...paths];
+  const titles = paths.map((p) => p.title);
+  const rows = [
+    { items: titles, seconds: 70 },
+    {
+      items: [
+        "Talks and lectures",
+        "Long conversations",
+        "Chapters worth reading",
+        "Basics first",
+        "Depth later",
+        "Five a day",
+        "Then you're done",
+        "A shelf for keeps",
+      ],
+      seconds: 85,
+      reverse: true,
+    },
+    { items: [...titles].reverse(), seconds: 95 },
+  ];
   return (
-    <div className="marquee border-y border-line bg-paper py-5" aria-hidden="true">
-      <div className="marquee-track gap-10 font-display text-2xl italic text-ink-2">
-        {row.map((p, i) => (
-          <span key={i} className="flex items-center gap-10 whitespace-nowrap">
-            {p.title}
-            <span className="size-1.5 rounded-full bg-signal" />
-          </span>
-        ))}
+    <section className="container-x pt-14 pb-4">
+      <h2 className="mx-auto max-w-2xl text-center font-serif text-[1.375rem] font-medium leading-snug tracking-[-0.008em] text-ink text-balance">
+        Ten paths to start, <span className="text-muted">from founders to wildlife photographers.</span>
+      </h2>
+      <div className="mt-16">
+        <Marquee rows={rows} label="the moving list of paths" />
       </div>
-    </div>
+    </section>
   );
 }
+
+/* Problem ---------------------------------------------------------------- */
 
 export function Problem() {
   const compare = [
@@ -62,25 +140,31 @@ export function Problem() {
     ["You adapt to the feed", "The feed adapts to your goal"],
   ];
   return (
-    <section className="container-x py-28">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+    <section className="container-x pt-24 sm:pt-32 lg:pt-40">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
         <div>
-          <Eyebrow>The problem</Eyebrow>
-          <H2>An endless feed has no finish line.</H2>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-2 text-pretty">
-            Recommendation engines are built to keep you watching. That suits them. It suits you less when you
-            opened the app to learn something. ShowMy asks a different question first: where are you trying to go?
+          <h2 className="font-serif text-[2.25rem] font-medium leading-[1.12] tracking-[-0.012em] text-ink text-balance">
+            An endless feed has no finish line.
+          </h2>
+          <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-ink-2 text-pretty">
+            Recommendation engines are built to keep you watching. That suits them. It suits you less when you opened
+            the app to learn something. ShowMy asks a different question first: where are you trying to go?
           </p>
         </div>
-        <div className="overflow-hidden rounded-[1.75rem] border border-line">
-          <div className="grid grid-cols-2 border-b border-line bg-paper text-xs font-semibold uppercase tracking-[0.12em]">
-            <span className="px-5 py-4 text-muted">Endless feed</span>
-            <span className="border-l border-line px-5 py-4 text-moss">A path</span>
+        <div className="btn-soft overflow-hidden rounded-xl border border-line/70 bg-card/70">
+          <div className="grid grid-cols-2 border-b border-line/70 font-mono text-[0.75rem] uppercase tracking-[0.08em]">
+            <span className="px-5 py-3 text-muted">endless feed</span>
+            <span className="border-l border-line/70 px-5 py-3 text-moss">a path</span>
           </div>
           {compare.map(([a, b]) => (
-            <div key={a} className="grid grid-cols-2 border-b border-line last:border-b-0">
-              <span className="px-5 py-5 text-[0.95rem] text-muted line-through decoration-line">{a}</span>
-              <span className="border-l border-line bg-paper/60 px-5 py-5 text-[0.95rem] text-ink">{b}</span>
+            <div key={a} className="grid grid-cols-2 border-b border-line/50 last:border-b-0">
+              <span className="px-5 py-4 text-[0.9375rem] text-muted line-through decoration-line">{a}</span>
+              <span className="flex gap-2 border-l border-line/70 bg-moss-soft/40 px-5 py-4 text-[0.9375rem] text-ink">
+                <span aria-hidden="true" className="font-mono text-moss">
+                  +
+                </span>
+                {b}
+              </span>
             </div>
           ))}
         </div>
@@ -88,6 +172,8 @@ export function Problem() {
     </section>
   );
 }
+
+/* How it works ----------------------------------------------------------- */
 
 export function HowItWorks() {
   const steps = [
@@ -97,49 +183,108 @@ export function HowItWorks() {
     },
     {
       title: "Get today's five",
-      body: "Five videos, episodes or chapters each day, ordered from foundations to depth, each chosen because it fits your path.",
+      body: "Five videos, episodes or chapters each day, ordered from foundations to depth.",
     },
     {
       title: "Keep what matters",
-      body: "Save to your shelf, mark things done, and watch progress add up over weeks rather than minutes.",
+      body: "Save to your shelf, mark things done, and watch progress add up over weeks.",
     },
   ];
+  const chips = ["YouTube", "Podcasts", "Books", "Five a day", "Basics to depth"];
   return (
-    <section id="how" className="scroll-mt-20 bg-paper py-28">
-      <div className="container-x">
-        <Eyebrow>How it works</Eyebrow>
-        <H2>
-          Three steps. <em className="text-signal">Then get on with your day.</em>
-        </H2>
-        <ol className="mt-14 grid gap-5 md:grid-cols-3">
-          {steps.map((s, i) => (
-            <li key={s.title} className="rounded-[1.5rem] border border-line bg-oat p-7">
-              <span className="font-display text-5xl italic text-signal">0{i + 1}</span>
-              <h3 className="mt-8 text-xl font-semibold text-ink">{s.title}</h3>
-              <p className="mt-3 leading-relaxed text-ink-2">{s.body}</p>
-            </li>
-          ))}
-        </ol>
+    <section id="how" className="container-x pt-24 sm:pt-36 lg:pt-44">
+      <div className="relative">
+        <div className="relative isolate flex min-h-[30rem] flex-col justify-between overflow-hidden rounded-2xl p-6 pb-20 sm:p-10 sm:pb-20 lg:min-h-[38rem] lg:p-12">
+          <Painting src="/art/wheat.webp" sizes="(min-width: 1280px) 1216px, 100vw" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-gradient-to-br from-paper/85 via-paper/30 to-transparent"
+          />
+          <TwoTone lead="Three steps." rest="Then get on with your day." />
+          <ul className="mt-10 flex max-w-xl flex-wrap gap-2 lg:mb-2 lg:max-w-[calc(100%-30rem)]">
+            {chips.map((c) => (
+              <Chip key={c}>{c}</Chip>
+            ))}
+          </ul>
+        </div>
+
+        <div className="float-shadow relative mx-3 -mt-14 overflow-hidden rounded-xl border border-line/70 bg-card/95 backdrop-blur-md sm:mx-8 lg:absolute lg:-bottom-16 lg:right-10 lg:mx-0 lg:mt-0 lg:w-[27rem]">
+          <p className="flex items-center gap-2 border-b border-line/70 bg-moss-soft/60 px-4 py-2.5 text-[0.8125rem] text-ink">
+            <span aria-hidden="true" className="text-moss">
+              ✓
+            </span>
+            <span>
+              <strong className="font-semibold">Three questions.</strong> Under a minute to start.
+            </span>
+          </p>
+          <ol className="divide-y divide-line/60">
+            {steps.map((s, i) => (
+              <li key={s.title} className="grid grid-cols-[2.25rem_1fr] gap-2 px-4 py-4">
+                <span className="font-mono text-[0.75rem] text-moss">0{i + 1}</span>
+                <div>
+                  <h3 className="font-serif text-[1.125rem] font-medium text-ink">{s.title}</h3>
+                  <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-2">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
 }
 
-export function Paths() {
+/* Sources ---------------------------------------------------------------- */
+
+export function Sources() {
+  const sources = [
+    {
+      name: "YouTube",
+      src: "/art/garden.webp",
+      body: "Talks, lectures and walkthroughs, played through YouTube's own player.",
+      via: "official player",
+    },
+    {
+      name: "Podcasts",
+      src: "/art/forest.webp",
+      body: "Long conversations from open podcast directories, linked to your usual app.",
+      via: "open directories",
+    },
+    {
+      name: "Books",
+      src: "/art/reader.webp",
+      body: "Titles and chapters from open catalogues, with where to read or borrow them.",
+      via: "open catalogues",
+    },
+  ];
+  const chips = ["Nothing re-uploaded", "Official players", "Creators keep the views", "Linked, not copied"];
   return (
-    <section id="paths" className="container-x scroll-mt-20 py-28">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
-          <Eyebrow>Paths</Eyebrow>
-          <H2>Ten paths to start.</H2>
-        </div>
-        <p className="max-w-sm text-ink-2">More arrive as people ask for them. Tell us yours when you join.</p>
+    <section className="container-x pt-28 sm:pt-40 lg:pt-52">
+      <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+        <TwoTone lead="Made from what's already out there." rest="Creators keep the credit." />
+        <p className="max-w-sm text-[0.9375rem] leading-relaxed text-ink-2 lg:justify-self-end">
+          ShowMy links to the original or plays it through the official player, so the views, listens and credit stay
+          with the people who made it.
+        </p>
       </div>
-      <ul className="mt-12 grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-5">
-        {paths.map((p) => (
-          <li key={p.slug} className="group border-b border-r border-line p-6 transition-colors hover:bg-paper">
-            <h3 className="font-display text-2xl text-ink group-hover:italic">{p.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{p.line}</p>
+      <ul className="mt-8 flex flex-wrap gap-2">
+        {chips.map((c) => (
+          <Chip key={c}>{c}</Chip>
+        ))}
+      </ul>
+      <ul className="mt-10 grid gap-5 md:grid-cols-3">
+        {sources.map((s) => (
+          <li key={s.name} className="btn-soft overflow-hidden rounded-xl border border-line/70 bg-card/80">
+            <div className="relative isolate aspect-[16/10]">
+              <Painting src={s.src} sizes="(min-width: 768px) 33vw, 100vw" />
+            </div>
+            <div className="p-5">
+              <h3 className="font-serif text-[1.625rem] font-medium tracking-[-0.01em] text-ink">{s.name}</h3>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">{s.body}</p>
+              <p className="mt-5 border-t border-line/60 pt-3 font-mono text-[0.75rem] text-muted">
+                source: <span className="text-moss">{s.via}</span>
+              </p>
+            </div>
           </li>
         ))}
       </ul>
@@ -147,63 +292,66 @@ export function Paths() {
   );
 }
 
-export function Sources() {
-  const sources = [
-    { name: "YouTube", body: "Talks, lectures and walkthroughs, played through YouTube's own player." },
-    { name: "Podcasts", body: "Long conversations from open podcast directories, linked to your usual app." },
-    { name: "Books", body: "Titles and chapters from open catalogues, with where to read or borrow them." },
-  ];
+/* Paths ------------------------------------------------------------------ */
+
+export function Paths() {
   return (
-    <section className="border-y border-line bg-paper py-28">
-      <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-        <div>
-          <Eyebrow>Sources</Eyebrow>
-          <H2>Made from the best of what&rsquo;s already out there.</H2>
+    <section id="paths" className="container-x pt-24 sm:pt-32">
+      <div className="btn-soft rounded-xl border border-line/70 bg-card/70 p-4 sm:p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <TwoTone
+            lead="Ten paths to start."
+            rest="More arrive as people ask."
+            className="text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.1] tracking-[-0.012em]"
+          />
+          <MonoLabel>Tell us yours when you join</MonoLabel>
         </div>
-        <div>
-          <ul className="grid gap-4 sm:grid-cols-3">
-            {sources.map((s) => (
-              <li key={s.name} className="rounded-[1.25rem] border border-line bg-oat p-6">
-                <h3 className="font-display text-2xl text-ink">{s.name}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-2">{s.body}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-sm text-muted">
-            Creators keep the views, the listens and the credit. ShowMy never re-uploads anything.
-          </p>
-        </div>
+        <ul className="mt-6 grid overflow-hidden rounded-lg border border-line/70 sm:grid-cols-2 lg:grid-cols-5">
+          {paths.map((p, i) => (
+            <li
+              key={p.slug}
+              className="-mb-px -mr-px border-b border-r border-line/60 bg-paper/50 p-5 transition-colors hover:bg-card"
+            >
+              <span className="font-mono text-[0.75rem] text-moss">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-3 font-serif text-[1.375rem] font-medium leading-tight text-ink">{p.title}</h3>
+              <p className="mt-2 text-[0.875rem] leading-relaxed text-muted">{p.line}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
+/* Principles ------------------------------------------------------------- */
+
 export function Principles() {
   const items = [
-    ["Five, then done.", "No infinite scroll. When today's five are finished, so is ShowMy."],
-    ["Your data stays yours.", "No selling, no sharing, no ad profiles. Delete everything whenever you like."],
-    ["Your path, your call.", "Switch direction any time. Your shelf and progress come with you."],
-    ["Progress without pressure.", "Streaks are there to encourage, never to guilt you back into the app."],
+    ["scroll", "Five, then done.", "No infinite scroll. When today's five are finished, so is ShowMy."],
+    ["data", "Your data stays yours.", "No selling, no sharing, no ad profiles. Delete everything whenever you like."],
+    ["path", "Your path, your call.", "Switch direction any time. Your shelf and progress come with you."],
+    ["streaks", "Progress without pressure.", "Streaks are there to encourage, never to guilt you back into the app."],
   ];
   return (
-    <section className="bg-night py-28 text-night-ink">
-      <div className="container-x">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-ember">Principles</p>
-        <h2 className="max-w-3xl font-display text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[1.02] tracking-[-0.025em]">
-          Built to be <em className="text-ember">put down.</em>
-        </h2>
-        <dl className="mt-14 grid gap-px overflow-hidden rounded-[1.5rem] bg-white/10 md:grid-cols-2">
-          {items.map(([t, d]) => (
-            <div key={t} className="bg-night p-8">
-              <dt className="font-display text-2xl">{t}</dt>
-              <dd className="mt-3 leading-relaxed text-night-ink/70">{d}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+    <section className="container-x pt-28 sm:pt-40 lg:pt-48">
+      <TwoTone lead="Built to be put down." rest="Four rules we keep." />
+      <dl className="btn-soft mt-10 overflow-hidden rounded-xl border border-line/70 bg-card/70">
+        {items.map(([key, title, body]) => (
+          <div
+            key={key}
+            className="grid gap-2 border-b border-line/50 px-5 py-5 last:border-b-0 sm:grid-cols-[9rem_16rem_1fr] sm:items-baseline sm:gap-6"
+          >
+            <span className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-moss">{key}</span>
+            <dt className="font-serif text-[1.25rem] font-medium text-ink">{title}</dt>
+            <dd className="text-[0.9375rem] leading-relaxed text-ink-2">{body}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
+
+/* Founder ---------------------------------------------------------------- */
 
 export function Founder() {
   const links = [
@@ -213,36 +361,41 @@ export function Founder() {
     { href: founder.links.linkedin, label: "LinkedIn" },
   ];
   return (
-    <section id="founder" className="container-x scroll-mt-20 py-28">
-      <div className="grid items-center gap-12 rounded-[2rem] border border-line bg-paper p-6 sm:p-10 lg:grid-cols-[320px_1fr] lg:gap-16 lg:p-14">
-        <Image
-          src={founder.portrait}
-          alt={`Portrait of ${founder.name}`}
-          width={640}
-          height={640}
-          sizes="(min-width: 1024px) 320px, 100vw"
-          className="aspect-square w-full rounded-[1.5rem] object-cover grayscale-[15%]"
-        />
+    <section id="founder" className="container-x pt-28 sm:pt-40 lg:pt-48">
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
+        <div className="btn-soft rounded-xl border border-line/70 bg-card/80 p-2">
+          <Image
+            src={founder.portrait}
+            alt={`Portrait of ${founder.name}`}
+            width={640}
+            height={640}
+            sizes="(min-width: 1024px) 352px, 100vw"
+            className="aspect-square w-full rounded-lg object-cover"
+          />
+        </div>
         <div>
-          <Eyebrow>Founder</Eyebrow>
-          <H2>
-            Built by <em className="text-signal">{founder.name}.</em>
-          </H2>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2 text-pretty">
-            Founder and AI engineer, working between Germany and India. Builds AI products end to end, from the first
-            sketch to the shipped product, and runs Ruruma, an AI engineering studio.
+          <MonoLabel>Founder</MonoLabel>
+          <TwoTone
+            lead={`Built by ${founder.name}.`}
+            rest="Founder and AI engineer."
+            className="mt-4 text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]"
+          />
+          <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-2 text-pretty">
+            Working between Germany and India. Builds AI products end to end, from the first sketch to the shipped
+            product, and runs Ruruma, an AI engineering studio.
           </p>
-          <blockquote className="mt-7 border-l-2 border-signal pl-5 font-display text-2xl italic text-ink">
+          <blockquote className="mt-6 border-l-2 border-moss pl-4 font-serif text-[1.375rem] text-ink">
             &ldquo;{founder.motto}&rdquo;
           </blockquote>
-          <ul className="mt-9 flex flex-wrap gap-3">
+          <p className="mt-8 font-mono text-[0.75rem] text-muted">Where he builds</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
             {links.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-oat px-4 py-2 text-sm text-ink transition-colors hover:border-ink"
+                  className="btn-soft inline-flex h-9 items-center gap-1.5 rounded-md border border-line/70 bg-card/70 px-3 text-sm text-ink transition-colors hover:bg-card"
                 >
                   {l.label} <span aria-hidden="true">↗</span>
                 </a>
@@ -255,48 +408,28 @@ export function Founder() {
   );
 }
 
+/* Questions -------------------------------------------------------------- */
+
 export function Faq() {
   return (
-    <section id="faq" className="container-x scroll-mt-20 pb-28">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+    <section id="faq" className="container-x pt-28 pb-32 sm:pt-40 sm:pb-40 lg:pt-48">
+      <div className="grid gap-10 lg:grid-cols-[1fr_2.2fr] lg:gap-16">
         <div>
-          <Eyebrow>FAQ</Eyebrow>
-          <H2>Straight answers.</H2>
+          <h2 className="font-serif text-[clamp(2.2rem,4.2vw,3.25rem)] font-medium leading-none tracking-[-0.018em] text-ink lg:sticky lg:top-28">
+            Questions
+          </h2>
         </div>
-        <div className="divide-y divide-line border-y border-line">
+        <dl>
           {faq.map((f) => (
-            <details key={f.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-ink">
-                {f.q}
-                <span
-                  aria-hidden="true"
-                  className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-muted transition-transform group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-              <p className="mt-3 max-w-2xl leading-relaxed text-ink-2">{f.a}</p>
-            </details>
+            <div
+              key={f.q}
+              className="grid gap-3 border-b border-line/60 py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_1.35fr] md:gap-10"
+            >
+              <dt className="font-serif text-[1.375rem] font-medium leading-snug tracking-[-0.008em] text-ink">{f.q}</dt>
+              <dd className="text-[0.9375rem] leading-relaxed text-ink-2">{f.a}</dd>
+            </div>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function ClosingCta() {
-  return (
-    <section id="join" className="scroll-mt-20 border-t border-line bg-paper py-28">
-      <div className="container-x flex flex-col items-center text-center">
-        <H2>
-          Where do you want to be <em className="text-signal">a year from now?</em>
-        </H2>
-        <p className="mt-6 max-w-md text-lg text-ink-2">
-          Join the waitlist and pick your path. We&rsquo;ll write once, when early access opens.
-        </p>
-        <div className="mt-10 flex w-full justify-center">
-          <WaitlistForm id="closing" />
-        </div>
+        </dl>
       </div>
     </section>
   );
