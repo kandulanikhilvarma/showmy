@@ -1,15 +1,4 @@
-import {
-  ClosingCta,
-  Faq,
-  Founder,
-  Hero,
-  HowItWorks,
-  Paths,
-  PathsStrip,
-  Principles,
-  Problem,
-  Sources,
-} from "@/components/sections";
+import { Faq, Founder, Hero, HowItWorks, Paths, PathsStrip, Principles, Problem, Sources } from "@/components/sections";
 import { jsonLdHtml, siteGraph } from "@/lib/jsonld";
 
 export default function Home() {
@@ -20,12 +9,11 @@ export default function Home() {
       <PathsStrip />
       <Problem />
       <HowItWorks />
-      <Paths />
       <Sources />
+      <Paths />
       <Principles />
       <Founder />
       <Faq />
-      <ClosingCta />
     </>
   );
 }

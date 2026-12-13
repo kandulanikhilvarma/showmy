@@ -18,27 +18,27 @@ const rows = [
 
 export default function PrivacyPage() {
   return (
-    <article className="container-x max-w-3xl py-24">
-      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-signal">Privacy</p>
-      <h1 className="font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.02] tracking-[-0.025em] text-ink">
-        Short, because there&rsquo;s little to say.
+    <article className="container-x max-w-4xl pt-20 pb-32">
+      <p className="mb-4 font-mono text-[0.75rem] uppercase tracking-[0.08em] text-muted">Privacy</p>
+      <h1 className="font-serif text-[clamp(2.4rem,5vw,3.6rem)] font-medium leading-[1.04] tracking-[-0.022em] text-ink text-balance">
+        Short, <span className="text-muted">because there&rsquo;s little to say.</span>
       </h1>
-      <dl className="mt-12 divide-y divide-line border-y border-line">
+      <dl className="btn-soft mt-12 overflow-hidden rounded-xl border border-line/70 bg-card/70">
         {rows.map(([t, d]) => (
-          <div key={t} className="grid gap-2 py-6 sm:grid-cols-[200px_1fr]">
-            <dt className="font-semibold text-ink">{t}</dt>
+          <div key={t} className="grid gap-2 border-b border-line/50 px-5 py-5 last:border-b-0 sm:grid-cols-[200px_1fr]">
+            <dt className="font-serif text-[1.125rem] font-medium text-ink">{t}</dt>
             <dd className="leading-relaxed text-ink-2">{d}</dd>
           </div>
         ))}
       </dl>
       <p className="mt-10 leading-relaxed text-ink-2">
         To see or delete what we hold about you, contact the founder through{" "}
-        <a href={founder.links.studio} target="_blank" rel="noopener" className="text-signal underline underline-offset-4">
+        <a href={founder.links.studio} target="_blank" rel="noopener" className="text-moss underline underline-offset-4">
           kandula.studio
         </a>
         . This page will change before ShowMy accounts open, and the change will be dated here.
       </p>
-      <p className="mt-4 text-sm text-muted">Last updated 12 December 2026.</p>
+      <p className="mt-4 font-mono text-[0.75rem] text-muted">Last updated 12 December 2026.</p>
     </article>
   );
 }
