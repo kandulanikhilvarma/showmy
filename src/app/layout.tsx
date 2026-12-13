@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Source_Serif_4 } from "next/font/google";
-import { Footer, Header } from "@/components/site-chrome";
 import { founder, site } from "@/lib/site";
 import { THEME_KEY } from "@/lib/theme";
 import "./globals.css";
@@ -83,13 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <div className="curtain-page grain flex flex-1 flex-col">
-          <Header />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-        </div>
-        <Footer />
+        {children}
       </body>
     </html>
   );
