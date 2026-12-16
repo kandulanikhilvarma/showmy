@@ -5,9 +5,10 @@ import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { SessionProvider, useSession } from "@/lib/session";
+import { configured } from "@/lib/supabase";
 import { fonts, themes } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -15,11 +16,23 @@ void SplashScreen.preventAutoHideAsync();
 export const unstable_settings = { anchor: "index" };
 
 function Routes() {
-  const { session, setup } = useSession();
+  const { session, setup, setupFailed } = useSession();
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
   const c = themes[scheme];
   const base = scheme === "dark" ? DarkTheme : DefaultTheme;
   const signedIn = !!session;
+  // Until we know who this is at launch, every guard is false and the router
+  // would drop the opening URL (a deep link or a reload) for the index anchor.
+  // Later sign-ins and sign-outs keep the navigator mounted.
+  const resolving = configured && (session === undefined || (signedIn && setup === undefined && !setupFailed));
+  const [ready, setReady] = useState(false);
+  if (!ready && !resolving) setReady(true);
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
     <ThemeProvider
@@ -53,10 +66,6 @@ export default function RootLayout() {
     [fonts.sansMedium]: Inter_500Medium,
     [fonts.mono]: IBMPlexMono_400Regular,
   });
-
-  useEffect(() => {
-    if (loaded || error) void SplashScreen.hideAsync();
-  }, [loaded, error]);
 
   if (!loaded && !error) return null;
 
