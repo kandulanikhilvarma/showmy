@@ -1,14 +1,14 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { loadProgress, loadSetup, loadShelf, loadToday } from "../shared/daily.ts";
+import { loadExplore, loadProgress, loadSetup, loadShelf, loadToday, type ExploreFilter } from "../shared/daily.ts";
 import { userClient } from "./supabase-server.ts";
 
 // Data access for the signed-in app. The queries live in src/shared/daily.ts
 // so the phone app runs the same ones. Every query runs as the person through
 // RLS; nothing here can read another person's rows.
 
-export type { Item, Setup, Status, TodayItem } from "../shared/daily.ts";
+export type { ExploreItem, Item, Setup, Status, TodayItem } from "../shared/daily.ts";
 
 export type Viewer = { id: string; email: string | null };
 
@@ -50,6 +50,16 @@ export async function getProgress() {
   await requireViewer();
   const setup = await getSetup();
   return loadProgress(await userClient(), setup);
+}
+
+export async function getExplore(filter: Omit<ExploreFilter, "slug">) {
+  await requireViewer();
+  const setup = await requireSetup();
+  const result = await loadExplore(await userClient(), {
+    ...filter,
+    slug: setup.path.slug,
+  });
+  return { setup, ...result };
 }
 
 export async function getAccount() {

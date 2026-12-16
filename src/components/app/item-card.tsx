@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { useOptimistic, useTransition } from "react";
 import { record, setSaved } from "@/app/(app)/actions";
-import type { Status } from "@/lib/data";
+import type { Item, Status } from "@/lib/data";
 
 export type CardItem = {
   id: string;
-  kind: "video" | "episode" | "book";
+  kind: Item["kind"];
   title: string;
   creator: string | null;
   url: string;
@@ -18,15 +18,33 @@ export type CardItem = {
   saved: boolean;
 };
 
-const kindLabel = { video: "video", episode: "podcast", book: "book" } as const;
+const kindLabel = {
+  video: "video",
+  episode: "podcast",
+  book: "book",
+  audiobook: "audiobook",
+  paper: "paper",
+} as const;
 const stageLabel = { 1: "basics", 2: "build", 3: "depth" } as const;
-const verb = { video: "Watch", episode: "Listen", book: "Read" } as const;
+const verb = {
+  video: "Watch",
+  episode: "Listen",
+  book: "Read",
+  audiobook: "Listen free",
+  paper: "Read free",
+} as const;
+
+function hours(seconds: number) {
+  const m = Math.round(seconds / 60);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+}
 
 function length(item: CardItem) {
-  if (item.kind === "book") return "20 min sitting";
+  if (item.kind === "book" || item.kind === "paper") return "20 min sitting";
   if (!item.duration_s) return null;
-  const m = Math.round(item.duration_s / 60);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+  // A whole audiobook is many sittings; say so rather than imply one go.
+  if (item.kind === "audiobook") return `${hours(item.duration_s)} in all`;
+  return hours(item.duration_s);
 }
 
 export function ItemCard({ item, pathSlug, index }: { item: CardItem; pathSlug: string | null; index?: number }) {

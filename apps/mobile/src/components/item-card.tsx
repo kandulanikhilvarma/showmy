@@ -2,13 +2,13 @@ import { Image } from "expo-image";
 import * as Linking from "expo-linking";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { record, saveToShelf, type Status } from "@/lib/data";
+import { record, saveToShelf, type Item, type Status } from "@/lib/data";
 import { useColors } from "@/theme";
 import { Button, Card, Txt } from "./ui";
 
 export type CardItem = {
   id: string;
-  kind: "video" | "episode" | "book";
+  kind: Item["kind"];
   title: string;
   creator: string | null;
   url: string;
@@ -19,15 +19,32 @@ export type CardItem = {
   saved: boolean;
 };
 
-const kindLabel = { video: "video", episode: "podcast", book: "book" } as const;
+const kindLabel = {
+  video: "video",
+  episode: "podcast",
+  book: "book",
+  audiobook: "audiobook",
+  paper: "paper",
+} as const;
 const stageLabel = { 1: "basics", 2: "build", 3: "depth" } as const;
-const verb = { video: "Watch", episode: "Listen", book: "Read" } as const;
+const verb = {
+  video: "Watch",
+  episode: "Listen",
+  book: "Read",
+  audiobook: "Listen free",
+  paper: "Read free",
+} as const;
+
+function hours(seconds: number) {
+  const m = Math.round(seconds / 60);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+}
 
 function length(item: CardItem) {
-  if (item.kind === "book") return "20 min sitting";
+  if (item.kind === "book" || item.kind === "paper") return "20 min sitting";
   if (!item.duration_s) return null;
-  const m = Math.round(item.duration_s / 60);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+  if (item.kind === "audiobook") return `${hours(item.duration_s)} in all`;
+  return hours(item.duration_s);
 }
 
 export function ItemCard({ item, pathSlug, index }: { item: CardItem; pathSlug: string | null; index?: number }) {
@@ -101,7 +118,9 @@ export function ItemCard({ item, pathSlug, index }: { item: CardItem; pathSlug: 
         ) : (
           <Button label="Mark done" onPress={() => void act("finished")} disabled={busy} />
         )}
-        {!done && !skipped ? <Button kind="ghost" label="Skip" onPress={() => void act("skipped")} disabled={busy} /> : null}
+        {!done && !skipped ? (
+          <Button kind="ghost" label="Skip" onPress={() => void act("skipped")} disabled={busy} />
+        ) : null}
         {skipped ? (
           <Txt variant="small" style={styles.skipped}>
             Skipped

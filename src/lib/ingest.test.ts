@@ -1,6 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bookQuery, collectForPath, decodeEntities, normalizeBook, normalizePodcast, parseIsoDuration, positionScore } from "./ingest.ts";
+import {
+  bookQuery,
+  collectForPath,
+  decodeEntities,
+  normalizeAudiobook,
+  normalizeBook,
+  normalizePaper,
+  normalizePodcast,
+  parseIsoDuration,
+  parseRuntime,
+  pickRecordings,
+  positionScore,
+  titleKey,
+} from "./ingest.ts";
 
 const episode = {
   trackId: 1000791589130,
@@ -78,15 +91,112 @@ test("position score runs from 1 down", () => {
   assert.equal(positionScore(0, 1), 1);
 });
 
+const recording = {
+  identifier: "art_of_money_getting_librivox",
+  title: "The Art of Money Getting",
+  creator: ["P.T. Barnum"],
+  runtime: "1:38:57",
+};
+
+test("normalises a LibriVox recording", () => {
+  const c = normalizeAudiobook(recording);
+  assert.ok(c);
+  assert.equal(c.kind, "audiobook");
+  assert.equal(c.url, "https://archive.org/details/art_of_money_getting_librivox");
+  assert.equal(c.creator, "P.T. Barnum");
+  assert.equal(c.duration_s, 5937);
+  assert.equal(normalizeAudiobook({ ...recording, identifier: "../etc" }), null);
+});
+
+test("parses Archive runtimes", () => {
+  assert.equal(parseRuntime("54:07"), 3247);
+  assert.equal(parseRuntime("14:17:52"), 51472);
+  assert.equal(parseRuntime("undefined"), null);
+  assert.equal(parseRuntime("0:00"), null);
+});
+
+test("one recording per wanted title, versions and volumes folded", () => {
+  assert.equal(titleKey("The Stones of Venice, volume 2"), "stones of venice");
+  assert.equal(titleKey("Acres of Diamonds (Version 2)"), "acres of diamonds");
+  assert.equal(titleKey("The Wealth of Nations - Book 1"), "wealth of nations");
+  const found = [
+    normalizeAudiobook({
+      ...recording,
+      identifier: "wealth_1",
+      title: "The Wealth of Nations - Book 1",
+    })!,
+    normalizeAudiobook({
+      ...recording,
+      identifier: "wealth_4",
+      title: "The Wealth of Nations, Book 4",
+    })!,
+    normalizeAudiobook({
+      ...recording,
+      identifier: "descartes_1",
+      title: "Meditations on First Philosophy",
+    })!,
+  ];
+  const picked = pickRecordings(found, ["The Wealth of Nations", "Acres of Diamonds"]);
+  assert.deepEqual(
+    picked.map((c) => c.external_id),
+    ["wealth_1"],
+  );
+});
+
+const work = {
+  id: "https://openalex.org/W2100000001",
+  display_name: "How are habits formed: <i>Modelling</i> habit formation in the real world",
+  publication_year: 2009,
+  authorships: [{ author: { display_name: "Phillippa Lally" } }, { author: { display_name: "Jane Wardle" } }],
+  doi: "https://doi.org/10.1002/ejsp.674",
+  best_oa_location: {
+    landing_page_url: "https://discovery.ucl.ac.uk/id/eprint/10184/",
+  },
+};
+
+test("normalises an open-access paper", () => {
+  const c = normalizePaper(work);
+  assert.ok(c);
+  assert.equal(c.kind, "paper");
+  assert.equal(c.external_id, "W2100000001");
+  assert.equal(c.title, "How are habits formed: Modelling habit formation in the real world");
+  assert.equal(c.creator, "Phillippa Lally et al.");
+  assert.equal(c.url, "https://discovery.ucl.ac.uk/id/eprint/10184/");
+  assert.equal(c.published_at, "2009-01-01T00:00:00Z");
+});
+
+test("papers fall back to the DOI and need an https link", () => {
+  assert.equal(
+    normalizePaper({
+      ...work,
+      best_oa_location: { landing_page_url: "http://x.example" },
+    })?.url,
+    work.doi,
+  );
+  assert.equal(normalizePaper({ ...work, doi: null, best_oa_location: null }), null);
+  const zipped = { landing_page_url: "https://archive.org/download/x.zip/y.pdf" };
+  assert.equal(normalizePaper({ ...work, best_oa_location: zipped })?.url, work.doi);
+  assert.equal(normalizePaper({ ...work, id: "W1" }), null);
+});
+
 test("collects per path, keeps the earliest stage, survives a failing source", async () => {
   const errors: string[] = [];
   const fake = (async (input: string | URL) => {
     const url = String(input);
     if (url.includes("openlibrary")) return new Response("down", { status: 503 });
+    if (url.includes("archive.org")) return Response.json({ response: { docs: [recording] } });
+    if (url.includes("openalex")) return Response.json({ results: [work] });
     return Response.json({ results: [episode] });
   }) as typeof fetch;
-  const placed = await collectForPath("founder", { fetch: fake, onError: (w) => errors.push(w) });
-  assert.equal(placed.length, 1);
-  assert.equal(placed[0].stage, 1);
+  const placed = await collectForPath("founder", {
+    fetch: fake,
+    onError: (w) => errors.push(w),
+  });
+  const bySource = new Map(placed.map((p) => [p.item.source, p]));
+  assert.equal(placed.length, 3);
+  assert.equal(bySource.get("podcast")?.stage, 1);
+  assert.equal(bySource.get("librivox")?.stage, 1);
+  // Papers start at stage 2: the founder path has none for basics.
+  assert.equal(bySource.get("openalex")?.stage, 2);
   assert.ok(errors.length > 0 && errors.every((e) => e.includes("/book/")));
 });

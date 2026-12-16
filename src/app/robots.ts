@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 const aiCrawlers = ["GPTBot", "OAI-SearchBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended"];
 
 // Signed-in pages hold nothing public.
-const appRoutes = ["/today", "/shelf", "/progress", "/settings", "/start", "/signin", "/auth/", "/api/"];
+const appRoutes = ["/today", "/explore", "/shelf", "/progress", "/settings", "/start", "/signin", "/auth/", "/api/"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

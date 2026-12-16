@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DeleteAccount } from "@/components/app/delete-account";
+import { KindsForm } from "@/components/app/kinds-form";
 import { PageHead, Skeleton } from "@/components/app/page-head";
 import { PathForm } from "@/components/app/path-form";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -23,6 +24,15 @@ async function Settings() {
         />
         {setup ? <p className="mt-4 text-sm text-muted">Days start at midnight in {setup.timeZone}.</p> : null}
       </section>
+
+      {setup ? (
+        <section aria-labelledby="kinds-h" className="mt-14 border-t border-line/70 pt-8">
+          <h2 id="kinds-h" className="font-mono text-[0.75rem] text-muted">
+            Kinds of content
+          </h2>
+          <KindsForm selected={setup.kinds} />
+        </section>
+      ) : null}
 
       <section aria-labelledby="look-h" className="mt-14 border-t border-line/70 pt-8">
         <h2 id="look-h" className="font-mono text-[0.75rem] text-muted">

@@ -1,10 +1,11 @@
-import { pathChoice } from "../shared/input.ts";
+import { exploreQuery, kindChoice, pathChoice } from "../shared/input.ts";
 
 // Web-only input helpers. The schemas themselves live in src/shared/input.ts
 // so the phone app parses exactly the same way.
 
 export {
   itemId,
+  kindLabels,
   levelLabels,
   levels,
   minuteOptions,
@@ -21,6 +22,19 @@ export function parsePathChoice(form: FormData) {
     level: form.get("level"),
     minutes: form.get("minutes"),
     timeZone: form.get("timeZone") ?? "UTC",
+  });
+}
+
+export function parseKinds(form: FormData) {
+  return kindChoice.safeParse(form.getAll("kinds"));
+}
+
+export function parseExplore(params: Record<string, string | string[] | undefined>) {
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  return exploreQuery.parse({
+    kind: one(params.kind) ?? null,
+    stage: one(params.stage) ?? null,
+    page: one(params.page) ?? 1,
   });
 }
 

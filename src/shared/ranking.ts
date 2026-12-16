@@ -2,8 +2,14 @@
 // ranking, freshness and duration fit, minus anything skipped. Finished items
 // and items skipped twice never come back.
 
-// A book is read across days; we plan for one 20-minute sitting.
+// A book is read across days; we plan for one 20-minute sitting. Audiobooks
+// and papers are the same: one sitting of a longer work.
 export const BOOK_SITTING_S = 20 * 60;
+
+export const itemKinds = ["video", "episode", "book", "audiobook", "paper"] as const;
+export type Kind = (typeof itemKinds)[number];
+
+export const isSitting = (kind: Kind) => kind === "book" || kind === "audiobook" || kind === "paper";
 
 export type Level = "new" | "some" | "deep";
 export type Minutes = 15 | 30 | 60;
@@ -12,7 +18,7 @@ export type RankItem = {
   id: string;
   stage: 1 | 2 | 3;
   score: number;
-  kind: "video" | "episode" | "book";
+  kind: Kind;
   duration_s: number | null;
   published_at: string | null;
 };
@@ -38,14 +44,14 @@ const comfortableLength: Record<Minutes, number> = { 15: 20 * 60, 30: 40 * 60, 6
 const YEAR_MS = 365 * 24 * 3600 * 1000;
 
 export function freshness(item: RankItem, now: Date): number {
-  if (item.kind === "book" || !item.published_at) return 0.5;
+  if (isSitting(item.kind) || !item.published_at) return 0.5;
   const age = (now.getTime() - Date.parse(item.published_at)) / YEAR_MS;
   if (!Number.isFinite(age)) return 0.5;
   return Math.max(0, Math.min(1, 1 - age / 5));
 }
 
 export function durationFit(item: RankItem, minutes: Minutes): number {
-  const d = item.duration_s ?? BOOK_SITTING_S;
+  const d = isSitting(item.kind) ? BOOK_SITTING_S : (item.duration_s ?? BOOK_SITTING_S);
   const max = comfortableLength[minutes];
   return d <= max ? 1 : Math.max(0, 1 - (d - max) / max);
 }
