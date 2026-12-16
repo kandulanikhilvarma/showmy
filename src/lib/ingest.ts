@@ -82,9 +82,6 @@ const bookDoc = z.object({
   language: z.array(z.string()).optional(),
 });
 
-// A book is read across days; we plan for one 20-minute sitting.
-export const BOOK_SITTING_S = 20 * 60;
-
 export function normalizeBook(raw: unknown): Candidate | null {
   const r = bookDoc.safeParse(raw);
   if (!r.success) return null;
