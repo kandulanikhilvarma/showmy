@@ -6,6 +6,21 @@ export type Stage = 1 | 2 | 3;
 
 export const stageNames: Record<Stage, string> = { 1: "basics", 2: "build", 3: "depth" };
 
+// Open Library subjects for books. Free-text search pulled in novels that
+// merely mention a word; subjects plus reader counts keep books on topic.
+export const bookSubjects: Record<string, Record<Stage, string[]>> = {
+  founder: { 1: ["entrepreneurship"], 2: ["new business enterprises"], 3: ["venture capital"] },
+  doctor: { 1: ["human anatomy"], 2: ["physicians"], 3: ["clinical medicine"] },
+  habits: { 1: ["habit breaking"], 2: ["self-control"], 3: ["behavior modification"] },
+  reading: { 1: ["books and reading"], 2: ["best books"], 3: ["literature, history and criticism"] },
+  psychology: { 1: ["psychology"], 2: ["cognitive psychology"], 3: ["social psychology"] },
+  wildlife: { 1: ["wildlife photography"], 2: ["nature photography"], 3: ["photography of animals"] },
+  design: { 1: ["graphic design"], 2: ["typography"], 3: ["industrial design"] },
+  fitness: { 1: ["physical fitness"], 2: ["weight training"], 3: ["exercise physiology"] },
+  investing: { 1: ["personal finance"], 2: ["investments"], 3: ["stocks"] },
+  writing: { 1: ["authorship"], 2: ["english language, rhetoric"], 3: ["creative writing"] },
+};
+
 export const searchTerms: Record<string, Record<Stage, string[]>> = {
   founder: {
     1: ["how to start a startup", "startup idea validation"],

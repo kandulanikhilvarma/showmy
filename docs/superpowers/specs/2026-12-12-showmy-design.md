@@ -80,7 +80,7 @@ SEO and GEO: Metadata API, canonical URLs, generated Open Graph image,
 `founder` `Person` and `sameAs`, `WebSite`, `FAQPage`), and `/llms.txt`
 summarising the product for AI crawlers.
 
-## 2. Web app MVP (next)
+## 2. Web app MVP
 
 Routes: `/start` (pick a path, 3 questions), `/today`, `/shelf`, `/progress`,
 `/settings`. Supabase Auth with email magic link and Google.
@@ -103,6 +103,32 @@ skipped twice. Today's five is built on first visit each day and cached.
 
 Errors: source API failure falls back to yesterday's set plus shelf items. A
 quota hit is logged, never shown as an empty page.
+
+### Built (December 2026)
+
+What shipped differs from the plan above in these places:
+
+- Auth is email link only (PKCE: the link lands on `/auth/callback`). Google
+  sign-in waits until the owner creates OAuth credentials.
+- `paths` is keyed by `slug`; `user_paths`, `path_items` and `daily_sets` use
+  `path_slug`. One active path per person (partial unique index).
+- Sources: iTunes Search for podcast episodes and Open Library for books need
+  no key. YouTube joins only when `YOUTUBE_API_KEY` is set.
+- Books come from Open Library *subjects* (`bookSubjects` in
+  `src/lib/catalogue.ts`), fiction and children's books excluded, sorted by
+  reading-log count. Free-text search pulled in unrelated novels.
+- Ranking v1 (`src/lib/ranking.ts`): stage mix by level, then score, freshness
+  and duration fit, a small seeded jitter so the same day gives the same five,
+  at most two of one kind, minus items skipped once; finished items and items
+  skipped twice never return. Items shown in the last 7 days are avoided.
+- `progress_events.path_slug` records which path an event belonged to, so
+  progress survives a path change.
+- Account deletion runs `delete_my_account()`, a security-definer function
+  that deletes only the caller.
+- Cron: `GET /api/cron/ingest` at 03:00 UTC, bearer `CRON_SECRET`, writes with
+  `SUPABASE_SECRET_KEY`; answers 503 until that key is set.
+- Owner setup for production: Supabase Auth Site URL and redirect URLs on the
+  Vercel domain; `SUPABASE_SECRET_KEY` and `CRON_SECRET` in Vercel.
 
 ## Brand
 

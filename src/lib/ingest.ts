@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { searchTerms, type Stage } from "./catalogue.ts";
+import { bookSubjects, searchTerms, type Stage } from "./catalogue.ts";
 
 // Content ingestion: search public sources per path and stage, validate what
 // comes back, and normalise it into rows for `items` and `path_items`.
@@ -104,12 +104,18 @@ export function normalizeBook(raw: unknown): Candidate | null {
   };
 }
 
-export async function fetchBooks(term: string, f: Fetch = fetch): Promise<Candidate[]> {
+// Non-fiction for adults, most-logged first.
+export function bookQuery(subject: string) {
+  return `subject:"${subject.replaceAll('"', "")}" -subject:fiction -subject:novel -subject:"juvenile literature" -subject:"juvenile fiction"`;
+}
+
+export async function fetchBooks(subject: string, f: Fetch = fetch): Promise<Candidate[]> {
   const url = new URL("https://openlibrary.org/search.json");
   url.search = new URLSearchParams({
-    q: term,
+    q: bookQuery(subject),
+    sort: "readinglog",
     fields: "key,title,author_name,cover_i,first_publish_year,language",
-    limit: "10",
+    limit: "15",
   }).toString();
   const res = await f(url, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(`openlibrary ${res.status}`);
@@ -216,33 +222,33 @@ export function positionScore(index: number, total: number) {
 
 export async function collectForPath(slug: string, opts: CollectOptions = {}): Promise<Placement[]> {
   const terms = searchTerms[slug];
-  if (!terms) throw new Error(`unknown path ${slug}`);
+  const subjects = bookSubjects[slug];
+  if (!terms || !subjects) throw new Error(`unknown path ${slug}`);
   const f = opts.fetch ?? fetch;
   const seen = new Map<string, Placement>();
 
   for (const stage of [1, 2, 3] as Stage[]) {
+    const queries: [string, string, () => Promise<Candidate[]>][] = [];
     for (const term of terms[stage]) {
-      const sources: [string, () => Promise<Candidate[]>][] = [
-        ["podcast", () => fetchPodcasts(term, f)],
-        ["book", () => fetchBooks(term, f)],
-      ];
-      if (opts.youtubeKey) sources.push(["youtube", () => fetchVideos(term, opts.youtubeKey!, f)]);
+      queries.push(["podcast", term, () => fetchPodcasts(term, f)]);
+      if (opts.youtubeKey) queries.push(["youtube", term, () => fetchVideos(term, opts.youtubeKey!, f)]);
+    }
+    for (const subject of subjects[stage]) queries.push(["book", subject, () => fetchBooks(subject, f)]);
 
-      for (const [name, run] of sources) {
-        let found: Candidate[] = [];
-        if (opts.delayMs) await pause(opts.delayMs);
-        try {
-          found = await run();
-        } catch (e) {
-          opts.onError?.(`${slug}/${name}/${term}`, e);
-          continue;
-        }
-        found.forEach((item, i) => {
-          const key = `${item.source}:${item.external_id}`;
-          // An item found by an earlier (more basic) stage keeps that stage.
-          if (!seen.has(key)) seen.set(key, { item, stage, score: positionScore(i, found.length) });
-        });
+    for (const [name, term, run] of queries) {
+      let found: Candidate[] = [];
+      if (opts.delayMs) await pause(opts.delayMs);
+      try {
+        found = await run();
+      } catch (e) {
+        opts.onError?.(`${slug}/${name}/${term}`, e);
+        continue;
       }
+      found.forEach((item, i) => {
+        const key = `${item.source}:${item.external_id}`;
+        // An item found by an earlier (more basic) stage keeps that stage.
+        if (!seen.has(key)) seen.set(key, { item, stage, score: positionScore(i, found.length) });
+      });
     }
   }
   return [...seen.values()];

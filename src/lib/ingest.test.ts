@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { collectForPath, decodeEntities, normalizeBook, normalizePodcast, parseIsoDuration, positionScore } from "./ingest.ts";
+import { bookQuery, collectForPath, decodeEntities, normalizeBook, normalizePodcast, parseIsoDuration, positionScore } from "./ingest.ts";
 
 const episode = {
   trackId: 1000791589130,
@@ -52,6 +52,13 @@ test("drops books without a cover, author or English edition", () => {
   assert.equal(normalizeBook({ ...doc, author_name: [] }), null);
   assert.equal(normalizeBook({ ...doc, language: ["ger"] }), null);
   assert.equal(normalizeBook({ ...doc, key: "/books/OL1M" }), null);
+});
+
+test("book queries stick to one subject and leave out fiction", () => {
+  const q = bookQuery('wildlife "photography"');
+  assert.ok(q.startsWith('subject:"wildlife photography"'));
+  assert.ok(q.includes("-subject:fiction"));
+  assert.ok(q.includes('-subject:"juvenile literature"'));
 });
 
 test("parses ISO 8601 durations", () => {

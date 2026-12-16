@@ -1,12 +1,15 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 // Per-request client that acts as the signed-in person. RLS decides what it
 // can read and write; it never holds more than the publishable key.
 export async function userClient() {
   const store = await cookies();
+  // Session expiry checks read the clock; keep everything after this at request time.
+  await io();
   return createServerClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"), {
     cookies: {
       getAll: () => store.getAll(),
