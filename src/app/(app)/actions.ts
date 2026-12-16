@@ -2,12 +2,12 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { itemId, parsePathChoice, pathSlug, progressEvent } from "@/lib/app-input";
+import { itemId, parseKinds, parsePathChoice, pathSlug, progressEvent } from "@/lib/app-input";
 import { getViewer } from "@/lib/data";
-import { deleteMyAccount, recordEvent, savePathChoice, setSaved as saveToShelf } from "@/shared/daily";
+import { deleteMyAccount, recordEvent, saveKinds, savePathChoice, setSaved as saveToShelf } from "@/shared/daily";
 import { userClient } from "@/lib/supabase-server";
 
-export type FormState = { status: "idle" } | { status: "error"; message: string };
+export type FormState = { status: "idle" } | { status: "saved" } | { status: "error"; message: string };
 
 async function signedIn() {
   const viewer = await getViewer();
@@ -16,7 +16,7 @@ async function signedIn() {
 }
 
 function refreshApp() {
-  for (const p of ["/today", "/shelf", "/progress", "/settings"]) revalidatePath(p);
+  for (const p of ["/today", "/explore", "/shelf", "/progress", "/settings"]) revalidatePath(p);
   refresh();
 }
 
@@ -31,6 +31,22 @@ export async function choosePath(_prev: FormState, form: FormData): Promise<Form
   }
   revalidatePath("/today");
   redirect("/today");
+}
+
+export async function chooseKinds(_prev: FormState, form: FormData): Promise<FormState> {
+  const viewer = await signedIn();
+  const parsed = parseKinds(form);
+  if (!parsed.success) return { status: "error", message: "Keep at least one kind switched on." };
+  const failed = await saveKinds(await userClient(), viewer.id, parsed.data);
+  if (failed) {
+    console.error("chooseKinds failed", failed.code);
+    return {
+      status: "error",
+      message: "Couldn't save that. Try again in a moment.",
+    };
+  }
+  revalidatePath("/settings");
+  return { status: "saved" };
 }
 
 export async function record(id: string, event: string, pathSlugValue: string | null) {

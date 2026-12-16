@@ -21,6 +21,76 @@ export const bookSubjects: Record<string, Record<Stage, string[]>> = {
   writing: { 1: ["authorship"], 2: ["english language, rhetoric"], 3: ["creative writing"] },
 };
 
+// LibriVox recordings on the Internet Archive, matched by title. Public-domain
+// classics only, so the list is hand-picked rather than searched by subject
+// (subject search returned novels and cover-art uploads).
+export const audiobookTitles: Record<string, Partial<Record<Stage, string[]>>> = {
+  founder: {
+    1: ["The Art of Money Getting", "Acres of Diamonds"],
+    2: ["The Autobiography of Benjamin Franklin"],
+    3: ["The Wealth of Nations"],
+  },
+  doctor: {
+    1: ["Anatomy of the Human Body"],
+    2: ["Aequanimitas"],
+    3: ["An Introduction to the Study of Experimental Medicine"],
+  },
+  habits: {
+    1: ["As a Man Thinketh", "How to Live on 24 Hours a Day"],
+    2: ["Self-Help"],
+    3: ["Meditations"],
+  },
+  reading: {
+    1: ["The Art of Reading"],
+    2: ["Sesame and Lilies"],
+    3: ["The Pleasures of Life"],
+  },
+  psychology: {
+    1: ["Talks to Teachers on Psychology"],
+    2: ["Psychology, Briefer Course"],
+    3: ["The Crowd"],
+  },
+  wildlife: {
+    1: ["Walden"],
+    2: ["My First Summer in the Sierra", "The Mountains of California"],
+    3: ["On the Origin of Species"],
+  },
+  design: {
+    1: ["The Seven Lamps of Architecture"],
+    2: ["Hopes and Fears for Art"],
+    3: ["The Stones of Venice"],
+  },
+  fitness: { 1: ["Strength and How to Obtain It"], 3: ["A Guide to Health"] },
+  investing: {
+    1: ["The Richest Man in Babylon"],
+    2: ["The Art of Money Getting"],
+    3: ["Extraordinary Popular Delusions"],
+  },
+  writing: {
+    1: ["The Elements of Style"],
+    2: ["On the Art of Writing"],
+    3: ["The Philosophy of Composition"],
+  },
+};
+
+// Open-access papers from OpenAlex, by phrase in the title, most cited first.
+// Only the later stages: papers suit people who already know the basics.
+export const paperTopics: Record<string, Partial<Record<Stage, string[]>>> = {
+  founder: {
+    2: ["customer development", "lean startup"],
+    3: ["venture capital"],
+  },
+  doctor: { 2: ["clinical reasoning"], 3: ["diagnostic error"] },
+  habits: { 2: ["habit formation"], 3: ["self-control"] },
+  reading: { 2: ["reading comprehension"], 3: ["reading for pleasure"] },
+  psychology: { 2: ["cognitive bias"], 3: ["dual process theory"] },
+  wildlife: { 2: ["wildlife photography"], 3: ["nature photography"] },
+  design: { 2: ["legibility"], 3: ["design thinking"] },
+  fitness: { 2: ["resistance training"], 3: ["endurance training"] },
+  investing: { 2: ["index funds"], 3: ["investor behavior"] },
+  writing: { 2: ["writing instruction"], 3: ["academic writing"] },
+};
+
 export const searchTerms: Record<string, Record<Stage, string[]>> = {
   founder: {
     1: ["how to start a startup", "startup idea validation"],

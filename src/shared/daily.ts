@@ -4,10 +4,13 @@ import { paths, type Path } from "./paths.ts";
 import {
   addDays,
   BOOK_SITTING_S,
+  isSitting,
+  itemKinds,
   localDay,
   pickDaily,
   streak,
   type History,
+  type Kind,
   type Level,
   type Minutes,
   type RankItem,
@@ -19,12 +22,18 @@ import {
 
 export type Db = SupabaseClient;
 
-export type Setup = { path: Path; level: Level; minutes: Minutes; timeZone: string };
+export type Setup = {
+  path: Path;
+  level: Level;
+  minutes: Minutes;
+  timeZone: string;
+  kinds: Kind[];
+};
 
 export type Item = {
   id: string;
-  source: "youtube" | "podcast" | "book";
-  kind: "video" | "episode" | "book";
+  source: "youtube" | "podcast" | "book" | "librivox" | "openalex";
+  kind: Kind;
   title: string;
   creator: string | null;
   url: string;
@@ -50,7 +59,7 @@ const itemColumns = "id, source, kind, title, creator, url, image_url, duration_
 export async function loadSetup(db: Db, userId: string): Promise<Setup | null> {
   const [{ data: up }, { data: profile }] = await Promise.all([
     db.from("user_paths").select("path_slug, level, minutes_per_day").eq("active", true).maybeSingle(),
-    db.from("profiles").select("time_zone").eq("id", userId).maybeSingle(),
+    db.from("profiles").select("time_zone, kinds").eq("id", userId).maybeSingle(),
   ]);
   if (!up) return null;
   const path = paths.find((p) => p.slug === up.path_slug);
@@ -60,6 +69,7 @@ export async function loadSetup(db: Db, userId: string): Promise<Setup | null> {
     level: up.level as Level,
     minutes: up.minutes_per_day as Minutes,
     timeZone: (profile?.time_zone as string | undefined) ?? "UTC",
+    kinds: ((profile?.kinds as Kind[] | undefined) ?? [...itemKinds]).filter((k) => itemKinds.includes(k)),
   };
 }
 
@@ -121,7 +131,10 @@ export async function buildDailySet(db: Db, userId: string, setup: Setup, day: s
   ]);
   if (candidates.error) throw new Error(candidates.error.message);
 
-  const pool = toPool(candidates.data as unknown as CandidateRow[]);
+  // Only the kinds the person asked for; if that leaves too little, everything.
+  const all = toPool(candidates.data as unknown as CandidateRow[]);
+  const wanted = all.filter((c) => setup.kinds.includes(c.kind));
+  const pool = wanted.length >= 5 ? wanted : all;
   const history = toHistory(
     (events.data ?? []) as { item_id: string; event: string }[],
     (recent.data ?? []) as { item_ids: string[] }[],
@@ -223,7 +236,7 @@ export type FinishedRow = {
   item_id: string;
   path_slug: string | null;
   at: string;
-  items: { duration_s: number | null; kind: string } | null;
+  items: { duration_s: number | null; kind: Kind } | null;
 };
 
 // Rows are finished events, newest first.
@@ -245,7 +258,8 @@ export function summarizeProgress(
     const key = r.path_slug ?? "other";
     const p = perPath.get(key) ?? { finished: 0, seconds: 0 };
     p.finished += 1;
-    p.seconds += r.items?.duration_s ?? BOOK_SITTING_S;
+    const kind = r.items?.kind;
+    p.seconds += kind && !isSitting(kind) ? (r.items?.duration_s ?? BOOK_SITTING_S) : BOOK_SITTING_S;
     perPath.set(key, p);
   }
 
@@ -278,7 +292,66 @@ export async function loadProgress(db: Db, setup: Setup | null, now = new Date()
   return summarizeProgress(data as unknown as FinishedRow[], setup?.timeZone ?? "UTC", setup?.path.slug ?? null, now);
 }
 
+// Explore: a path's whole catalogue, filterable, for picking by hand.
+
+export const EXPLORE_PAGE = 24;
+
+export type ExploreFilter = {
+  slug: string;
+  kind: Kind | null;
+  stage: 1 | 2 | 3 | null;
+  page: number;
+};
+export type ExploreItem = Item & {
+  stage: 1 | 2 | 3;
+  status: Status;
+  saved: boolean;
+};
+
+export async function loadExplore(db: Db, filter: ExploreFilter) {
+  const from = (filter.page - 1) * EXPLORE_PAGE;
+  let query = db
+    .from("path_items")
+    .select(`stage, score, items!inner(${itemColumns})`, { count: "exact" })
+    .eq("path_slug", filter.slug);
+  if (filter.kind) query = query.eq("items.kind", filter.kind);
+  if (filter.stage) query = query.eq("stage", filter.stage);
+  const { data, count, error } = await query
+    .order("stage", { ascending: true })
+    .order("score", { ascending: false })
+    .order("item_id", { ascending: true })
+    .range(from, from + EXPLORE_PAGE - 1);
+  if (error) throw new Error(error.message);
+
+  const rows = data as unknown as { stage: 1 | 2 | 3; items: Item }[];
+  const ids = rows.map((r) => r.items.id);
+  const [events, shelf] = await Promise.all([
+    ids.length
+      ? db.from("progress_events").select("item_id, event, at").in("item_id", ids).order("at", { ascending: true })
+      : Promise.resolve({ data: [] }),
+    ids.length ? db.from("shelf_items").select("item_id").in("item_id", ids) : Promise.resolve({ data: [] }),
+  ]);
+  const status = foldStatus((events.data ?? []) as { item_id: string; event: Status }[]);
+  const saved = new Set(((shelf.data ?? []) as { item_id: string }[]).map((s) => s.item_id));
+  const items: ExploreItem[] = rows.map((r) => ({
+    ...r.items,
+    stage: r.stage,
+    status: status.get(r.items.id) ?? "new",
+    saved: saved.has(r.items.id),
+  }));
+  return {
+    items,
+    total: count ?? items.length,
+    pages: Math.max(1, Math.ceil((count ?? 0) / EXPLORE_PAGE)),
+  };
+}
+
 // Writes. Callers parse their input with src/shared/input.ts first.
+
+export async function saveKinds(db: Db, userId: string, kinds: readonly Kind[]) {
+  const { error } = await db.from("profiles").upsert({ id: userId, kinds });
+  return error;
+}
 
 export async function savePathChoice(db: Db, userId: string, choice: PathChoice) {
   const { path, level, minutes, timeZone } = choice;

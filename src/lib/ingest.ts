@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { bookSubjects, searchTerms, type Stage } from "./catalogue.ts";
+import { audiobookTitles, bookSubjects, paperTopics, searchTerms, type Stage } from "./catalogue.ts";
 
 // Content ingestion: search public sources per path and stage, validate what
 // comes back, and normalise it into rows for `items` and `path_items`.
 
 export type Candidate = {
-  source: "youtube" | "podcast" | "book";
+  source: "youtube" | "podcast" | "book" | "librivox" | "openalex";
   external_id: string;
-  kind: "video" | "episode" | "book";
+  kind: "video" | "episode" | "book" | "audiobook" | "paper";
   title: string;
   creator: string | null;
   url: string;
@@ -62,7 +62,7 @@ export async function fetchPodcasts(term: string, f: Fetch = fetch): Promise<Can
     media: "podcast",
     entity: "podcastEpisode",
     term,
-    limit: "15",
+    limit: "30",
     country: "US",
   }).toString();
   const res = await f(url, { headers: { accept: "application/json" } });
@@ -112,12 +112,144 @@ export async function fetchBooks(subject: string, f: Fetch = fetch): Promise<Can
     q: bookQuery(subject),
     sort: "readinglog",
     fields: "key,title,author_name,cover_i,first_publish_year,language",
-    limit: "15",
+    limit: "30",
   }).toString();
   const res = await f(url, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(`openlibrary ${res.status}`);
   const body = z.object({ docs: z.array(z.unknown()) }).parse(await res.json());
   return body.docs.map(normalizeBook).filter((c): c is Candidate => c !== null);
+}
+
+// Audiobooks: LibriVox recordings on the Internet Archive, no key --------------
+
+// "H:MM:SS", "MM:SS" or "HH:MM:SS" as the Archive writes it.
+export function parseRuntime(runtime: string): number | null {
+  const parts = runtime.trim().split(":");
+  if (parts.length < 2 || parts.length > 3 || !parts.every((p) => /^\d{1,3}$/.test(p))) return null;
+  const s = parts.map(Number).reduce((total, n) => total * 60 + n, 0);
+  return s > 0 ? s : null;
+}
+
+// "The Stones of Venice, volume 2" and "Stones of Venice (version 2)" are one
+// work: compare titles without a leading article or anything after a comma,
+// bracket, colon or dash.
+export function titleKey(title: string) {
+  return title
+    .toLowerCase()
+    .split(/[,(:]| - /)[0]
+    .replace(/^(the|a|an)\s+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const archiveDoc = z.object({
+  identifier: z.string().regex(/^[\w.-]{3,100}$/),
+  title: z.string().min(1),
+  creator: z.union([z.string(), z.array(z.string())]).optional(),
+  runtime: z.string().optional(),
+});
+
+export function normalizeAudiobook(raw: unknown): Candidate | null {
+  const r = archiveDoc.safeParse(raw);
+  if (!r.success) return null;
+  const d = r.data;
+  const creator = Array.isArray(d.creator) ? d.creator[0] : d.creator;
+  return {
+    source: "librivox",
+    external_id: d.identifier,
+    kind: "audiobook",
+    title: clip(d.title.trim(), 300),
+    creator: creator ? clip(creator.trim(), 200) : null,
+    url: `https://archive.org/details/${d.identifier}`,
+    image_url: `https://archive.org/services/img/${d.identifier}`,
+    duration_s: d.runtime ? parseRuntime(d.runtime) : null,
+    published_at: null,
+  };
+}
+
+// One recording per wanted title: the most downloaded whose title starts with it.
+export function pickRecordings(found: readonly Candidate[], titles: readonly string[]): Candidate[] {
+  const picked = new Map<string, Candidate>();
+  for (const want of titles.map(titleKey)) {
+    const hit = found.find((c) => titleKey(c.title).startsWith(want) && !picked.has(titleKey(c.title)));
+    if (hit) picked.set(titleKey(hit.title), hit);
+  }
+  return [...picked.values()];
+}
+
+export async function fetchAudiobooks(titles: readonly string[], f: Fetch = fetch): Promise<Candidate[]> {
+  const phrase = titles.map((t) => `"${t.replaceAll('"', "")}"`).join(" OR ");
+  const url = new URL("https://archive.org/advancedsearch.php");
+  url.search = new URLSearchParams([
+    ["q", `collection:librivoxaudio AND language:(English OR eng) AND title:(${phrase})`],
+    ["fl[]", "identifier"],
+    ["fl[]", "title"],
+    ["fl[]", "creator"],
+    ["fl[]", "runtime"],
+    ["sort[]", "downloads desc"],
+    ["rows", "40"],
+    ["output", "json"],
+  ]).toString();
+  const res = await f(url, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`archive ${res.status}`);
+  const body = z.object({ response: z.object({ docs: z.array(z.unknown()) }) }).parse(await res.json());
+  const found = body.response.docs.map(normalizeAudiobook).filter((c): c is Candidate => c !== null);
+  return pickRecordings(found, titles);
+}
+
+// Papers: OpenAlex, open access only, no key -----------------------------------
+
+const openAlexWork = z.object({
+  id: z.string().regex(/^https:\/\/openalex\.org\/W\d+$/),
+  display_name: z.string().min(1),
+  publication_year: z.number().optional(),
+  authorships: z.array(z.object({ author: z.object({ display_name: z.string() }) })).default([]),
+  doi: https.nullable().optional(),
+  best_oa_location: z.object({ landing_page_url: z.string().nullable().optional() }).nullable().optional(),
+});
+
+const stripTags = (s: string) =>
+  s
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export function normalizePaper(raw: unknown): Candidate | null {
+  const r = openAlexWork.safeParse(raw);
+  if (!r.success) return null;
+  const w = r.data;
+  const landing = w.best_oa_location?.landing_page_url;
+  // Some landing pages are files inside archives; the DOI page is friendlier.
+  const url = landing && https.safeParse(landing).success && !landing.includes(".zip") ? landing : w.doi;
+  if (!url) return null;
+  const title = stripTags(w.display_name);
+  if (!title) return null;
+  const [first, ...rest] = w.authorships.map((a) => a.author.display_name);
+  return {
+    source: "openalex",
+    external_id: w.id.replace("https://openalex.org/", ""),
+    kind: "paper",
+    title: clip(title, 300),
+    creator: first ? clip(rest.length ? `${first} et al.` : first, 200) : null,
+    url,
+    image_url: null,
+    duration_s: null,
+    published_at: w.publication_year ? `${w.publication_year}-01-01T00:00:00Z` : null,
+  };
+}
+
+export async function fetchPapers(topic: string, f: Fetch = fetch): Promise<Candidate[]> {
+  const url = new URL("https://api.openalex.org/works");
+  url.search = new URLSearchParams({
+    filter: `title.search:${topic.replaceAll(",", " ")},is_oa:true,type:article|review,language:en`,
+    sort: "cited_by_count:desc",
+    per_page: "12",
+    select: "id,display_name,publication_year,authorships,doi,best_oa_location",
+  }).toString();
+  const res = await f(url, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`openalex ${res.status}`);
+  const body = z.object({ results: z.array(z.unknown()) }).parse(await res.json());
+  return body.results.map(normalizePaper).filter((c): c is Candidate => c !== null);
 }
 
 // Videos: YouTube Data API, needs YOUTUBE_API_KEY -------------------------------
@@ -224,29 +356,71 @@ export async function collectForPath(slug: string, opts: CollectOptions = {}): P
   const f = opts.fetch ?? fetch;
   const seen = new Map<string, Placement>();
 
+  type Query = { stage: Stage; term: string; run: () => Promise<Candidate[]> };
+  const lanes: Record<string, Query[]> = {
+    podcast: [],
+    youtube: [],
+    book: [],
+    librivox: [],
+    openalex: [],
+  };
   for (const stage of [1, 2, 3] as Stage[]) {
-    const queries: [string, string, () => Promise<Candidate[]>][] = [];
     for (const term of terms[stage]) {
-      queries.push(["podcast", term, () => fetchPodcasts(term, f)]);
-      if (opts.youtubeKey) queries.push(["youtube", term, () => fetchVideos(term, opts.youtubeKey!, f)]);
+      lanes.podcast.push({ stage, term, run: () => fetchPodcasts(term, f) });
+      if (opts.youtubeKey)
+        lanes.youtube.push({
+          stage,
+          term,
+          run: () => fetchVideos(term, opts.youtubeKey!, f),
+        });
     }
-    for (const subject of subjects[stage]) queries.push(["book", subject, () => fetchBooks(subject, f)]);
-
-    for (const [name, term, run] of queries) {
-      let found: Candidate[] = [];
-      if (opts.delayMs) await pause(opts.delayMs);
-      try {
-        found = await run();
-      } catch (e) {
-        opts.onError?.(`${slug}/${name}/${term}`, e);
-        continue;
-      }
-      found.forEach((item, i) => {
-        const key = `${item.source}:${item.external_id}`;
-        // An item found by an earlier (more basic) stage keeps that stage.
-        if (!seen.has(key)) seen.set(key, { item, stage, score: positionScore(i, found.length) });
+    for (const subject of subjects[stage])
+      lanes.book.push({
+        stage,
+        term: subject,
+        run: () => fetchBooks(subject, f),
+      });
+    const titles = audiobookTitles[slug]?.[stage];
+    if (titles?.length)
+      lanes.librivox.push({
+        stage,
+        term: titles.join("|"),
+        run: () => fetchAudiobooks(titles, f),
+      });
+    for (const topic of paperTopics[slug]?.[stage] ?? []) {
+      lanes.openalex.push({
+        stage,
+        term: topic,
+        run: () => fetchPapers(topic, f),
       });
     }
   }
+
+  // Each source runs its queries in order, basics first; different sources
+  // run side by side, since they are different hosts with their own limits.
+  await Promise.all(
+    Object.entries(lanes).map(async ([name, queries]) => {
+      for (const { stage, term, run } of queries) {
+        let found: Candidate[] = [];
+        if (opts.delayMs) await pause(opts.delayMs);
+        try {
+          found = await run();
+        } catch (e) {
+          opts.onError?.(`${slug}/${name}/${term}`, e);
+          continue;
+        }
+        found.forEach((item, i) => {
+          const key = `${item.source}:${item.external_id}`;
+          // An item found by an earlier (more basic) stage keeps that stage.
+          if (!seen.has(key))
+            seen.set(key, {
+              item,
+              stage,
+              score: positionScore(i, found.length),
+            });
+        });
+      }
+    }),
+  );
   return [...seen.values()];
 }
