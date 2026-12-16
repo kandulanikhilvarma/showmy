@@ -23,7 +23,7 @@ export function PathForm({ defaults = {}, submitLabel }: { defaults?: Defaults; 
   return (
     <form action={action} className="mt-10 grid gap-10">
       <fieldset>
-        <legend className="font-serif text-[1.375rem] text-ink">Pick a path</legend>
+        <legend className="font-display font-semibold tracking-[-0.02em] text-[1.375rem] text-ink">Pick a path</legend>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {paths.map((p) => (
             <label key={p.slug} className={option}>
@@ -45,7 +45,7 @@ export function PathForm({ defaults = {}, submitLabel }: { defaults?: Defaults; 
       </fieldset>
 
       <fieldset>
-        <legend className="font-serif text-[1.375rem] text-ink">Where are you with it?</legend>
+        <legend className="font-display font-semibold tracking-[-0.02em] text-[1.375rem] text-ink">Where are you with it?</legend>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {levels.map((l) => (
             <label key={l} className={option}>
@@ -66,7 +66,7 @@ export function PathForm({ defaults = {}, submitLabel }: { defaults?: Defaults; 
       </fieldset>
 
       <fieldset>
-        <legend className="font-serif text-[1.375rem] text-ink">Time most days</legend>
+        <legend className="font-display font-semibold tracking-[-0.02em] text-[1.375rem] text-ink">Time most days</legend>
         <div className="mt-4 grid grid-cols-3 gap-3 sm:max-w-md">
           {minuteOptions.map((m) => (
             <label key={m} className={option}>

@@ -4,7 +4,7 @@ export function PageHead({ label, title, quiet, children }: { label: string; tit
   return (
     <header className="max-w-2xl">
       <p className="font-mono text-[0.75rem] text-muted">{label}</p>
-      <h1 className="mt-3 font-serif text-[clamp(2rem,4.2vw,3rem)] font-medium leading-[1.06] tracking-[-0.02em] text-ink">
+      <h1 className="mt-3 font-display text-[clamp(2rem,4.2vw,3rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
         {title}
         {quiet ? (
           <>

@@ -12,7 +12,7 @@ export function SignInForm() {
   if (state.status === "sent") {
     return (
       <div role="status">
-        <p className="font-serif text-[1.375rem] text-ink">Check your inbox.</p>
+        <p className="font-display font-semibold tracking-[-0.02em] text-[1.375rem] text-ink">Check your inbox.</p>
         <p className="mt-2 text-ink-2">
           We sent a sign-in link to <span className="font-medium text-ink">{state.email}</span>. It works once and
           expires in an hour. Nothing there? Look in spam, or try again in a minute.

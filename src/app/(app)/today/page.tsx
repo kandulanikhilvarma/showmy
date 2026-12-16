@@ -26,7 +26,7 @@ async function Today() {
 
       {items.length === 0 ? (
         <div className="mt-10 max-w-xl rounded-xl border border-line/70 bg-card/80 p-6">
-          <p className="font-serif text-[1.25rem] text-ink">Nothing new for this path today.</p>
+          <p className="font-display font-semibold tracking-[-0.02em] text-[1.25rem] text-ink">Nothing new for this path today.</p>
           <p className="mt-2 text-ink-2">
             The catalogue refreshes every night. Your shelf still has what you saved, or try a different path in{" "}
             <Link href="/settings" className="underline underline-offset-4">

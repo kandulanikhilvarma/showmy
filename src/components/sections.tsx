@@ -10,7 +10,7 @@ function TwoTone({
   lead,
   rest,
   as: Tag = "h2",
-  className = "text-[clamp(2.2rem,4.2vw,3.25rem)] leading-[1.06] tracking-[-0.018em]",
+  className = "text-[clamp(2.2rem,4.2vw,3.25rem)] leading-[1.06] tracking-[-0.04em]",
 }: {
   lead: string;
   rest?: string;
@@ -18,7 +18,7 @@ function TwoTone({
   className?: string;
 }) {
   return (
-    <Tag className={`font-serif font-medium text-ink text-balance ${className}`}>
+    <Tag className={`font-display font-semibold tracking-[-0.02em] text-ink text-balance ${className}`}>
       {lead}
       {rest ? (
         <>
@@ -79,7 +79,7 @@ export function Hero() {
             as="h1"
             lead="Pick a direction."
             rest="Your feed follows."
-            className="mt-6 text-[clamp(2.5rem,5.2vw,3.6rem)] leading-[1.04] tracking-[-0.022em]"
+            className="mt-6 text-[clamp(2.5rem,5.2vw,3.6rem)] leading-[1.04] tracking-[-0.04em]"
           />
           <p className="mt-5 max-w-md text-[1.125rem] leading-relaxed text-ink-2 text-pretty">
             Five picks a day from YouTube, podcasts and books, in an order that builds toward who you want to become.
@@ -120,7 +120,7 @@ export function PathsStrip() {
   ];
   return (
     <section className="container-x pt-14 pb-4">
-      <h2 className="mx-auto max-w-2xl text-center font-serif text-[1.375rem] font-medium leading-snug tracking-[-0.008em] text-ink text-balance">
+      <h2 className="mx-auto max-w-2xl text-center font-display text-[1.375rem] font-semibold leading-snug tracking-[-0.02em] text-ink text-balance">
         Ten paths to start, <span className="text-muted">from founders to wildlife photographers.</span>
       </h2>
       <div className="mt-16">
@@ -143,7 +143,7 @@ export function Problem() {
     <section className="container-x pt-24 sm:pt-32 lg:pt-40">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
         <div>
-          <h2 className="font-serif text-[2.25rem] font-medium leading-[1.12] tracking-[-0.012em] text-ink text-balance">
+          <h2 className="font-display text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.02em] text-ink text-balance">
             An endless feed has no finish line.
           </h2>
           <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-ink-2 text-pretty">
@@ -222,7 +222,7 @@ export function HowItWorks() {
               <li key={s.title} className="grid grid-cols-[2.25rem_1fr] gap-2 px-4 py-4">
                 <span className="font-mono text-[0.75rem] text-moss">0{i + 1}</span>
                 <div>
-                  <h3 className="font-serif text-[1.125rem] font-medium text-ink">{s.title}</h3>
+                  <h3 className="font-display text-[1.125rem] font-semibold tracking-[-0.02em] text-ink">{s.title}</h3>
                   <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-2">{s.body}</p>
                 </div>
               </li>
@@ -279,7 +279,7 @@ export function Sources() {
               <Painting src={s.src} sizes="(min-width: 768px) 33vw, 100vw" />
             </div>
             <div className="p-5">
-              <h3 className="font-serif text-[1.625rem] font-medium tracking-[-0.01em] text-ink">{s.name}</h3>
+              <h3 className="font-display text-[1.625rem] font-semibold tracking-[-0.02em] text-ink">{s.name}</h3>
               <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">{s.body}</p>
               <p className="mt-5 border-t border-line/60 pt-3 font-mono text-[0.75rem] text-muted">
                 source: <span className="text-moss">{s.via}</span>
@@ -302,7 +302,7 @@ export function Paths() {
           <TwoTone
             lead="Ten paths to start."
             rest="More arrive as people ask."
-            className="text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.1] tracking-[-0.012em]"
+            className="text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.1] tracking-[-0.02em]"
           />
           <MonoLabel>Tell us yours when you join</MonoLabel>
         </div>
@@ -313,7 +313,7 @@ export function Paths() {
               className="-mb-px -mr-px border-b border-r border-line/60 bg-paper/50 p-5 transition-colors hover:bg-card"
             >
               <span className="font-mono text-[0.75rem] text-moss">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-3 font-serif text-[1.375rem] font-medium leading-tight text-ink">{p.title}</h3>
+              <h3 className="mt-3 font-display text-[1.375rem] font-semibold tracking-[-0.02em] leading-tight text-ink">{p.title}</h3>
               <p className="mt-2 text-[0.875rem] leading-relaxed text-muted">{p.line}</p>
             </li>
           ))}
@@ -342,7 +342,7 @@ export function Principles() {
             className="grid gap-2 border-b border-line/50 px-5 py-5 last:border-b-0 sm:grid-cols-[9rem_16rem_1fr] sm:items-baseline sm:gap-6"
           >
             <span className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-moss">{key}</span>
-            <dt className="font-serif text-[1.25rem] font-medium text-ink">{title}</dt>
+            <dt className="font-display text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">{title}</dt>
             <dd className="text-[0.9375rem] leading-relaxed text-ink-2">{body}</dd>
           </div>
         ))}
@@ -368,13 +368,13 @@ export function Founder() {
           <TwoTone
             lead={`Built by ${founder.name}.`}
             rest="Founder and AI engineer."
-            className="mt-4 text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]"
+            className="mt-4 text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.035em]"
           />
           <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-2 text-pretty">
             Working between Germany and India. Builds AI products end to end, from the first sketch to the shipped
             product, and runs Ruruma, an AI engineering studio.
           </p>
-          <blockquote className="mt-6 border-l-2 border-moss pl-4 font-serif text-[1.375rem] text-ink">
+          <blockquote className="mt-6 border-l-2 border-moss pl-4 font-display font-semibold tracking-[-0.02em] text-[1.375rem] text-ink">
             &ldquo;{founder.motto}&rdquo;
           </blockquote>
           <p className="mt-8 font-mono text-[0.75rem] text-muted">Where he builds</p>
@@ -405,7 +405,7 @@ export function Faq() {
     <section id="faq" className="container-x pt-28 pb-32 sm:pt-40 sm:pb-40 lg:pt-48">
       <div className="grid gap-10 lg:grid-cols-[1fr_2.2fr] lg:gap-16">
         <div>
-          <h2 className="font-serif text-[clamp(2.2rem,4.2vw,3.25rem)] font-medium leading-none tracking-[-0.018em] text-ink lg:sticky lg:top-28">
+          <h2 className="font-display text-[clamp(2.2rem,4.2vw,3.25rem)] font-semibold leading-none tracking-[-0.04em] text-ink lg:sticky lg:top-28">
             Questions
           </h2>
         </div>
@@ -415,7 +415,7 @@ export function Faq() {
               key={f.q}
               className="grid gap-3 border-b border-line/60 py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_1.35fr] md:gap-10"
             >
-              <dt className="font-serif text-[1.375rem] font-medium leading-snug tracking-[-0.008em] text-ink">{f.q}</dt>
+              <dt className="font-display text-[1.375rem] font-semibold leading-snug tracking-[-0.02em] text-ink">{f.q}</dt>
               <dd className="text-[0.9375rem] leading-relaxed text-ink-2">{f.a}</dd>
             </div>
           ))}

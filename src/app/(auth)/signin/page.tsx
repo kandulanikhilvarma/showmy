@@ -8,7 +8,7 @@ export default function SignInPage() {
   return (
     <div className="w-full max-w-md">
       <p className="font-mono text-[0.75rem] text-muted">Sign in</p>
-      <h1 className="mt-3 font-serif text-[clamp(2rem,4vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.018em] text-ink">
+      <h1 className="mt-3 font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-ink">
         Your path is waiting.
         <br />
         <span className="text-muted">No password needed.</span>

@@ -70,7 +70,7 @@ export function ItemCard({ item, pathSlug, index }: { item: CardItem; pathSlug: 
             <span key={m}>{m}</span>
           ))}
         </p>
-        <h3 className="mt-1.5 font-serif text-[1.1875rem] font-medium leading-snug text-ink">
+        <h3 className="mt-1.5 font-display text-[1.1875rem] font-semibold tracking-[-0.02em] leading-snug text-ink">
           <a
             href={item.url}
             target="_blank"

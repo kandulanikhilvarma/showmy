@@ -73,7 +73,7 @@ export function Footer() {
     <footer id="join" className="curtain-footer bg-dusk text-dusk-ink [--moss:var(--dusk-moss)]">
       <div className="container-x flex min-h-[min(100svh,52rem)] flex-col">
         <div className="flex flex-1 flex-col items-center justify-center py-24 text-center">
-          <h2 className="max-w-4xl font-serif text-[clamp(2.6rem,6.4vw,4.75rem)] font-medium leading-[1.02] tracking-[-0.022em] text-balance">
+          <h2 className="max-w-4xl font-display text-[clamp(2.6rem,6.4vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-balance">
             Where do you want to be a year from now?
           </h2>
           <p className="mt-5 max-w-md text-[1.0625rem] text-dusk-muted">

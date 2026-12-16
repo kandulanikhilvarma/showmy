@@ -31,9 +31,8 @@ colors:
   dark-clay: "#e5915f"
   dark-clay-soft: "#36221a"
 fonts:
-  serif: Source Serif 4 (variable, optical sizes)
-  sans: Inter (variable)
-  mono: IBM Plex Mono (400, 500)
+  sans: Geist (variable)
+  mono: Geist Mono (400, 500)
 ---
 
 # Design system
@@ -47,12 +46,14 @@ canvas. The decision record is
 
 | Role | Face | Notes |
 |------|------|-------|
-| Headings, wordmark | Source Serif 4 | Weight 500, optical sizing on, tracking -0.02em on big sizes. |
-| Body, UI | Inter | 15–17px body, `cv11` and `ss01` on. |
-| Labels, numbers, card headers | IBM Plex Mono | 11–13px. Code-like detail only: file names, step numbers, the spec rows. |
+| Headings, wordmark | Geist | `font-display`, weight 600. Tracking -0.04em on display sizes, -0.02em on small headings, -0.05em on the wordmark. |
+| Body, UI | Geist | `font-sans`, 15–17px body, weight 400–500. |
+| Labels, numbers, card headers | Geist Mono | 11–13px. Code-like detail only: file names, step numbers, the spec rows. |
 
-All three load through `next/font/google`, self-hosted and latin-subset. Three
-families is the limit.
+Both load through `next/font/google`, self-hosted and latin-subset. Two families,
+one superfamily; `font-display` is its own token so a display face can change
+later without touching body text. Decision record:
+`docs/superpowers/specs/2026-12-16-identity-refresh.md`.
 
 **Two-tone headings.** A big heading is two lines: the first in `ink`, the
 second in `muted`. No italics anywhere. Helper: `TwoTone` in
@@ -61,7 +62,7 @@ second in `muted`. No italics anywhere. Helper: `TwoTone` in
 ## Colour
 
 - **Ground** is the page. `paper` and `card` are surfaces on top of it.
-- **Moss** is the action and confirmation colour: logo ring, focus outline,
+- **Moss** is the action and confirmation colour: logo dot, focus outline,
   selection, success text, list dots.
 - **Clay** marks errors and the "removed" side of the diff card. Nothing else.
 - **Dusk** is the closing footer. Inside it, moss switches to `dusk-moss`.
@@ -113,6 +114,9 @@ reach the end.
 
 ## Logo
 
-A small dot (you) joined by a curve to a ring (where you're going). The
-wordmark is lowercase serif "show" in ink and "my" in moss. Source:
-`src/components/logo.tsx`; favicon: `src/app/icon.svg`.
+A single-stroke lowercase "s" that winds like a route and ends on a moss dot
+(where you're going). Stroke 3.4 on a 32 grid, round caps. The wordmark is
+lowercase Geist 600, "show" in ink and "my" in moss. In the dusk footer the dot
+and "my" switch to `dusk-moss`. Source: `src/components/logo.tsx`; favicon:
+`src/app/icon.svg`; touch icon: `src/app/apple-icon.tsx`; OG image:
+`src/app/opengraph-image.tsx`.

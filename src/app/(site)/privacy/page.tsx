@@ -20,13 +20,13 @@ export default function PrivacyPage() {
   return (
     <article className="container-x max-w-4xl pt-20 pb-32">
       <p className="mb-4 font-mono text-[0.75rem] uppercase tracking-[0.08em] text-muted">Privacy</p>
-      <h1 className="font-serif text-[clamp(2.4rem,5vw,3.6rem)] font-medium leading-[1.04] tracking-[-0.022em] text-ink text-balance">
+      <h1 className="font-display text-[clamp(2.4rem,5vw,3.6rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-ink text-balance">
         Short, <span className="text-muted">because there&rsquo;s little to say.</span>
       </h1>
       <dl className="btn-soft mt-12 overflow-hidden rounded-xl border border-line/70 bg-card/70">
         {rows.map(([t, d]) => (
           <div key={t} className="grid gap-2 border-b border-line/50 px-5 py-5 last:border-b-0 sm:grid-cols-[200px_1fr]">
-            <dt className="font-serif text-[1.125rem] font-medium text-ink">{t}</dt>
+            <dt className="font-display text-[1.125rem] font-semibold tracking-[-0.02em] text-ink">{t}</dt>
             <dd className="leading-relaxed text-ink-2">{d}</dd>
           </div>
         ))}
