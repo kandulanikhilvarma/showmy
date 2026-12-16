@@ -21,6 +21,7 @@ export async function GET(request: Request) {
     try {
       const placed = await collectForPath(p.slug, {
         youtubeKey: process.env.YOUTUBE_API_KEY || undefined,
+        openalexKey: process.env.OPENALEX_API_KEY || undefined,
         delayMs: 300,
         onError: (where) => skipped.push(where),
       });
