@@ -25,7 +25,7 @@ export function Header() {
                 <Link
                   key={n.href}
                   href={n.href}
-                  className="rounded-lg px-2.5 py-2 text-sm text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
+                  className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
                 >
                   {n.label}
                 </Link>
@@ -34,8 +34,14 @@ export function Header() {
           </div>
           <div className="flex items-center gap-2">
             <Link
+              href="/today"
+              className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
+            >
+              Sign in
+            </Link>
+            <Link
               href="/#join"
-              className="btn-soft inline-flex h-[34px] items-center rounded-md border border-line/70 bg-card/55 px-3 text-sm font-medium text-ink transition-colors hover:bg-card"
+              className="btn-soft inline-flex h-[34px] items-center whitespace-nowrap rounded-md border border-line/70 bg-card/55 px-3 text-sm font-medium text-ink transition-colors hover:bg-card"
             >
               Join the waitlist
             </Link>
