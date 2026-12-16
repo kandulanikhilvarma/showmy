@@ -30,7 +30,7 @@ export function Marquee({ rows, label }: { rows: readonly Row[]; label: string }
             {[...row.items, ...row.items].map((item, i) => (
               <span
                 key={i}
-                className="flex items-center gap-2.5 whitespace-nowrap px-6 font-serif text-[1.35rem] font-medium text-ink-2/80"
+                className="flex items-center gap-2.5 whitespace-nowrap px-6 font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-ink-2/80"
               >
                 <span className="size-1.5 rounded-full bg-moss/70" />
                 {item}

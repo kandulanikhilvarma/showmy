@@ -32,13 +32,13 @@ async function Progress() {
         {stats.map((s) => (
           <div key={s.label} className="btn-soft rounded-xl border border-line/70 bg-card/85 p-5">
             <dt className="font-mono text-[0.75rem] text-muted">{s.label}</dt>
-            <dd className="mt-2 font-serif text-[2rem] leading-none text-ink">{s.value}</dd>
+            <dd className="mt-2 font-display font-semibold tracking-[-0.02em] text-[2rem] leading-none text-ink">{s.value}</dd>
           </div>
         ))}
       </dl>
 
       <section aria-labelledby="days" className="mt-10">
-        <h2 id="days" className="font-serif text-[1.375rem] text-ink">
+        <h2 id="days" className="font-display font-semibold tracking-[-0.02em] text-[1.375rem] text-ink">
           Last four weeks
         </h2>
         <ol className="mt-4 grid w-fit grid-cols-7 gap-1.5">
@@ -57,7 +57,7 @@ async function Progress() {
       </section>
 
       <section aria-labelledby="paths" className="mt-10 max-w-xl">
-        <h2 id="paths" className="font-serif text-[1.375rem] text-ink">
+        <h2 id="paths" className="font-display font-semibold tracking-[-0.02em] text-[1.375rem] text-ink">
           By path
         </h2>
         <ul className="mt-4 divide-y divide-line/70 border-y border-line/70">
