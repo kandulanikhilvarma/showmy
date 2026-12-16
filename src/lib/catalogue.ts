@@ -81,10 +81,11 @@ export const paperTopics: Record<string, Partial<Record<Stage, string[]>>> = {
     3: ["venture capital"],
   },
   doctor: { 2: ["clinical reasoning"], 3: ["diagnostic error"] },
-  habits: { 2: ["habit formation"], 3: ["self-control"] },
+  habits: { 2: ["habit formation"], 3: ["ego depletion"] },
   reading: { 2: ["reading comprehension"], 3: ["reading for pleasure"] },
   psychology: { 2: ["cognitive bias"], 3: ["dual process theory"] },
-  wildlife: { 2: ["wildlife photography"], 3: ["nature photography"] },
+  // No wildlife papers: the research is ecology, not photography craft.
+  wildlife: {},
   design: { 2: ["legibility"], 3: ["design thinking"] },
   fitness: { 2: ["resistance training"], 3: ["endurance training"] },
   investing: { 2: ["index funds"], 3: ["investor behavior"] },
