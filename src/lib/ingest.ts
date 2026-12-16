@@ -197,7 +197,7 @@ export async function fetchAudiobooks(titles: readonly string[], f: Fetch = fetc
   return pickRecordings(found, titles);
 }
 
-// Papers: OpenAlex, open access only, no key -----------------------------------
+// Papers: OpenAlex, open access only, needs OPENALEX_API_KEY (free) ------------
 
 const openAlexWork = z.object({
   id: z.string().regex(/^https:\/\/openalex\.org\/W\d+$/),
@@ -238,13 +238,14 @@ export function normalizePaper(raw: unknown): Candidate | null {
   };
 }
 
-export async function fetchPapers(topic: string, f: Fetch = fetch): Promise<Candidate[]> {
+export async function fetchPapers(topic: string, key: string, f: Fetch = fetch): Promise<Candidate[]> {
   const url = new URL("https://api.openalex.org/works");
   url.search = new URLSearchParams({
     filter: `title.search:${topic.replaceAll(",", " ")},is_oa:true,type:article|review,language:en`,
     sort: "cited_by_count:desc",
     per_page: "12",
     select: "id,display_name,publication_year,authorships,doi,best_oa_location",
+    api_key: key,
   }).toString();
   const res = await f(url, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(`openalex ${res.status}`);
@@ -336,6 +337,8 @@ export async function fetchVideos(term: string, key: string, f: Fetch = fetch): 
 
 export type CollectOptions = {
   youtubeKey?: string;
+  // OpenAlex needs a key since its 2026 pricing change; without one, no papers.
+  openalexKey?: string;
   fetch?: Fetch;
   onError?: (where: string, e: unknown) => void;
   // Pause between requests; iTunes answers 429 when called too quickly.
@@ -387,12 +390,9 @@ export async function collectForPath(slug: string, opts: CollectOptions = {}): P
         term: titles.join("|"),
         run: () => fetchAudiobooks(titles, f),
       });
-    for (const topic of paperTopics[slug]?.[stage] ?? []) {
-      lanes.openalex.push({
-        stage,
-        term: topic,
-        run: () => fetchPapers(topic, f),
-      });
+    const key = opts.openalexKey;
+    for (const topic of key ? (paperTopics[slug]?.[stage] ?? []) : []) {
+      lanes.openalex.push({ stage, term: topic, run: () => fetchPapers(topic, key!, f) });
     }
   }
 

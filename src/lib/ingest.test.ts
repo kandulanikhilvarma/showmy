@@ -165,6 +165,17 @@ test("normalises an open-access paper", () => {
   assert.equal(c.published_at, "2009-01-01T00:00:00Z");
 });
 
+test("no OpenAlex key, no paper requests", async () => {
+  const asked: string[] = [];
+  const fake = (async (input: string | URL) => {
+    asked.push(String(input));
+    return Response.json({ results: [], docs: [], response: { docs: [] } });
+  }) as typeof fetch;
+  await collectForPath("habits", { fetch: fake });
+  assert.ok(asked.length > 0);
+  assert.ok(asked.every((u) => !u.includes("openalex")));
+});
+
 test("papers fall back to the DOI and need an https link", () => {
   assert.equal(
     normalizePaper({
@@ -188,10 +199,7 @@ test("collects per path, keeps the earliest stage, survives a failing source", a
     if (url.includes("openalex")) return Response.json({ results: [work] });
     return Response.json({ results: [episode] });
   }) as typeof fetch;
-  const placed = await collectForPath("founder", {
-    fetch: fake,
-    onError: (w) => errors.push(w),
-  });
+  const placed = await collectForPath("founder", { fetch: fake, openalexKey: "test", onError: (w) => errors.push(w) });
   const bySource = new Map(placed.map((p) => [p.item.source, p]));
   assert.equal(placed.length, 3);
   assert.equal(bySource.get("podcast")?.stage, 1);
