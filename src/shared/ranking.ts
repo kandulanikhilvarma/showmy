@@ -1,8 +1,9 @@
-import { BOOK_SITTING_S } from "./ingest.ts";
-
 // Ranking v1 is rules, not a model: stage by level, then the source's own
 // ranking, freshness and duration fit, minus anything skipped. Finished items
 // and items skipped twice never come back.
+
+// A book is read across days; we plan for one 20-minute sitting.
+export const BOOK_SITTING_S = 20 * 60;
 
 export type Level = "new" | "some" | "deep";
 export type Minutes = 15 | 30 | 60;
@@ -114,12 +115,19 @@ export function pickDaily(
   return chosen.sort((a, b) => a.c.stage - b.c.stage || b.v - a.v).map((s) => s.c.id);
 }
 
-// Calendar day in the person's time zone, as YYYY-MM-DD.
+// Calendar day in the person's time zone, as YYYY-MM-DD. Built from parts so
+// Node and the phone's JavaScript engine agree whatever their locale data says.
 export function localDay(timeZone: string, now = new Date()): string {
   try {
-    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(
-      now,
-    );
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    const day = `${get("year")}-${get("month")}-${get("day")}`;
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : now.toISOString().slice(0, 10);
   } catch {
     return now.toISOString().slice(0, 10);
   }

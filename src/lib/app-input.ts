@@ -1,40 +1,19 @@
-import { z } from "zod";
-import { paths } from "./site.ts";
+import { pathChoice } from "../shared/input.ts";
 
-// Every value that reaches a Server Action or route from the browser is
-// parsed here first.
+// Web-only input helpers. The schemas themselves live in src/shared/input.ts
+// so the phone app parses exactly the same way.
 
-const pathSlugs = paths.map((p) => p.slug) as [string, ...string[]];
-
-export const levels = ["new", "some", "deep"] as const;
-export const minuteOptions = [15, 30, 60] as const;
-
-export const levelLabels: Record<(typeof levels)[number], string> = {
-  new: "Just starting",
-  some: "Know the basics",
-  deep: "Already deep in it",
-};
-
-const timeZone = z
-  .string()
-  .max(64)
-  .refine((tz) => {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: tz });
-      return true;
-    } catch {
-      return false;
-    }
-  });
-
-export const pathChoice = z.object({
-  path: z.enum(pathSlugs),
-  level: z.enum(levels),
-  minutes: z.coerce.number().pipe(z.union([z.literal(15), z.literal(30), z.literal(60)])),
-  timeZone: timeZone.catch("UTC"),
-});
-
-export type PathChoice = z.infer<typeof pathChoice>;
+export {
+  itemId,
+  levelLabels,
+  levels,
+  minuteOptions,
+  pathChoice,
+  pathSlug,
+  progressEvent,
+  signInEmail,
+  type PathChoice,
+} from "../shared/input.ts";
 
 export function parsePathChoice(form: FormData) {
   return pathChoice.safeParse({
@@ -44,12 +23,6 @@ export function parsePathChoice(form: FormData) {
     timeZone: form.get("timeZone") ?? "UTC",
   });
 }
-
-export const pathSlug = z.enum(pathSlugs);
-export const itemId = z.uuid();
-export const progressEvent = z.enum(["started", "finished", "skipped"]);
-
-export const signInEmail = z.string().trim().toLowerCase().max(254).pipe(z.email());
 
 // Only same-site paths are allowed as a post-sign-in destination.
 export function safeNext(value: unknown, fallback = "/today") {
