@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ExploreFeed } from "@/components/app/explore-feed";
 import { ItemCard } from "@/components/app/item-card";
 import { PageHead, Skeleton } from "@/components/app/page-head";
-import { getToday } from "@/lib/data";
+import { getExplore, getToday } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -14,8 +15,14 @@ function longDate(day: string) {
 }
 
 async function Today() {
-  const { setup, day, items } = await getToday();
+  const [{ setup, day, items }, more] = await Promise.all([
+    getToday(),
+    getExplore({ kind: null, stage: null, page: 1 }),
+  ]);
   const done = items.filter((i) => i.status === "finished").length;
+  const todayIds = items.map((i) => i.id);
+  const hasMore =
+    more.pages > 1 || more.items.some((i) => !todayIds.includes(i.id) && i.status !== "finished");
 
   return (
     <>
@@ -49,6 +56,27 @@ async function Today() {
           </ol>
         </>
       )}
+
+      {hasMore ? (
+        <section aria-labelledby="more-heading" className="mt-14">
+          <h2 id="more-heading" className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-muted">
+            More from {setup.path.title}
+          </h2>
+          <p className="mt-2 max-w-xl text-ink-2">
+            Done early, or want something else? The rest of the path, in order, minus what you&apos;ve finished.
+          </p>
+          <ExploreFeed
+            first={more.items}
+            pages={more.pages}
+            kind={null}
+            stage={null}
+            pathSlug={setup.path.slug}
+            skip={todayIds}
+            hideFinished
+            endNote="That's the whole path."
+          />
+        </section>
+      ) : null}
     </>
   );
 }
