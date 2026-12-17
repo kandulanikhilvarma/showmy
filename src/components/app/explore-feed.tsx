@@ -10,13 +10,28 @@ type Props = {
   kind: string | null;
   stage: 1 | 2 | 3 | null;
   pathSlug: string;
+  // Today reuses the feed under its five: those five and anything finished
+  // are left out, and the end of the list says the path is done.
+  skip?: readonly string[];
+  hideFinished?: boolean;
+  endNote?: string;
 };
 
 // Explore loads the next page when the reader nears the end of the list, so
 // there is no pager to click. A failed fetch stops the loop and offers a retry
 // instead of asking again on every scroll.
-export function ExploreFeed({ first, pages, kind, stage, pathSlug }: Props) {
-  const [items, setItems] = useState(first);
+export function ExploreFeed({
+  first,
+  pages,
+  kind,
+  stage,
+  pathSlug,
+  skip = [],
+  hideFinished = false,
+  endNote = "That's everything for this filter.",
+}: Props) {
+  const keep = (item: CardItem) => !skip.includes(item.id) && !(hideFinished && item.status === "finished");
+  const [items, setItems] = useState(() => first.filter(keep));
   const [page, setPage] = useState(1);
   const [failed, setFailed] = useState(false);
   const [loading, start] = useTransition();
@@ -29,7 +44,7 @@ export function ExploreFeed({ first, pages, kind, stage, pathSlug }: Props) {
         const next = await moreExplore({ kind, stage, page: page + 1 });
         setItems((prev) => {
           const seen = new Set(prev.map((i) => i.id));
-          return [...prev, ...next.items.filter((i) => !seen.has(i.id))];
+          return [...prev, ...next.items.filter((i) => !seen.has(i.id) && keep(i))];
         });
         setPage(page + 1);
       } catch (error) {
@@ -83,7 +98,7 @@ export function ExploreFeed({ first, pages, kind, stage, pathSlug }: Props) {
         ) : loading ? (
           <p className="font-mono text-[0.75rem] text-muted">Loading more…</p>
         ) : done && pages > 1 ? (
-          <p className="font-mono text-[0.75rem] text-muted">That&apos;s everything for this filter.</p>
+          <p className="font-mono text-[0.75rem] text-muted">{endNote}</p>
         ) : null}
       </div>
     </>
