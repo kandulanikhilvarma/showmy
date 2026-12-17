@@ -2,8 +2,8 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { itemId, parseKinds, parsePathChoice, pathSlug, progressEvent } from "@/lib/app-input";
-import { getViewer } from "@/lib/data";
+import { itemId, parseExplore, parseKinds, parsePathChoice, pathSlug, progressEvent } from "@/lib/app-input";
+import { getExplore, getViewer } from "@/lib/data";
 import { deleteMyAccount, recordEvent, saveKinds, savePathChoice, setSaved as saveToShelf } from "@/shared/daily";
 import { userClient } from "@/lib/supabase-server";
 
@@ -88,4 +88,16 @@ export async function deleteAccount(_prev: FormState, form: FormData): Promise<F
   }
   await db.auth.signOut();
   redirect("/");
+}
+
+// Next page of the Explore feed, fetched as the reader scrolls. Same parser as
+// the page's search params, so a hand-made call can't widen the query.
+export async function moreExplore(input: { kind: string | null; stage: number | null; page: number }) {
+  const filter = parseExplore({
+    kind: input.kind ?? undefined,
+    stage: input.stage === null ? undefined : String(input.stage),
+    page: String(input.page),
+  });
+  const { items, pages } = await getExplore(filter);
+  return { items, pages };
 }

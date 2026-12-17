@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ItemCard } from "@/components/app/item-card";
+import { ExploreFeed } from "@/components/app/explore-feed";
 import { PageHead, Skeleton } from "@/components/app/page-head";
 import { kindLabels, parseExplore } from "@/lib/app-input";
 import { getExplore } from "@/lib/data";
@@ -14,11 +14,10 @@ type Filter = ReturnType<typeof parseExplore>;
 const stageLabels = { 1: "Basics", 2: "Build", 3: "Depth" } as const;
 
 function href(f: Filter, patch: Partial<Filter>) {
-  const next = { ...f, page: 1, ...patch };
+  const next = { ...f, ...patch };
   const q = new URLSearchParams();
   if (next.kind) q.set("kind", next.kind);
   if (next.stage) q.set("stage", String(next.stage));
-  if (next.page > 1) q.set("page", String(next.page));
   const s = q.toString();
   return s ? `/explore?${s}` : "/explore";
 }
@@ -35,7 +34,8 @@ function Chips({ label, children }: { label: string; children: React.ReactNode }
 }
 
 async function Catalogue({ searchParams }: { searchParams: Promise<Params> }) {
-  const f = parseExplore(await searchParams);
+  // The feed always starts at the top; later pages load as the reader scrolls.
+  const f = { ...parseExplore(await searchParams), page: 1 };
   const { setup, items, total, pages } = await getExplore(f);
 
   return (
@@ -72,7 +72,6 @@ async function Catalogue({ searchParams }: { searchParams: Promise<Params> }) {
 
       <p className="mt-6 font-mono text-[0.75rem] text-muted" aria-live="polite">
         {total === 1 ? "1 item" : `${total.toLocaleString("en")} items`}
-        {pages > 1 ? ` · page ${f.page} of ${pages}` : ""}
       </p>
 
       {items.length === 0 ? (
@@ -84,29 +83,15 @@ async function Catalogue({ searchParams }: { searchParams: Promise<Params> }) {
           .
         </p>
       ) : (
-        <ul className="mt-4 grid gap-3">
-          {items.map((item) => (
-            <li key={item.id}>
-              <ItemCard item={item} pathSlug={setup.path.slug} />
-            </li>
-          ))}
-        </ul>
+        <ExploreFeed
+          key={`${f.kind ?? "all"}-${f.stage ?? "all"}`}
+          first={items}
+          pages={pages}
+          kind={f.kind}
+          stage={f.stage}
+          pathSlug={setup.path.slug}
+        />
       )}
-
-      {pages > 1 ? (
-        <nav aria-label="Pages" className="mt-8 flex items-center gap-3">
-          {f.page > 1 ? (
-            <Link href={href(f, { page: f.page - 1 })} className={chip}>
-              ← Previous
-            </Link>
-          ) : null}
-          {f.page < pages ? (
-            <Link href={href(f, { page: f.page + 1 })} className={chip}>
-              Next →
-            </Link>
-          ) : null}
-        </nav>
-      ) : null}
     </>
   );
 }
