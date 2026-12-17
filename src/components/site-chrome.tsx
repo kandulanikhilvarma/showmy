@@ -41,9 +41,10 @@ export function Header() {
             </Link>
             <Link
               href="/#join"
+              aria-label="Join the waitlist"
               className="btn-soft inline-flex h-[34px] items-center whitespace-nowrap rounded-md border border-line/70 bg-card/55 px-3 text-sm font-medium text-ink transition-colors hover:bg-card"
             >
-              Join the waitlist
+              Join<span className="hidden min-[400px]:inline">&nbsp;the waitlist</span>
             </Link>
             <div className="hidden sm:block">
               <ThemeToggle />

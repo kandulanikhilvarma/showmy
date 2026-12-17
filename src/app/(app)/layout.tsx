@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppNav } from "@/components/app/app-nav";
-import { Logo } from "@/components/logo";
+import { Logo, LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/lib/site";
 
@@ -15,7 +15,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <div className="btn-soft flex h-14 items-center justify-between gap-3 rounded-xl border border-line/60 bg-card/75 pl-4 pr-2 backdrop-blur-md">
             <div className="flex min-w-0 items-center gap-4">
               <Link href="/today" aria-label={`${site.name}, today`} className="shrink-0 rounded-sm">
-                <Logo />
+                <LogoMark className="size-6 text-ink sm:hidden" />
+                <span className="hidden sm:inline-flex">
+                  <Logo />
+                </span>
               </Link>
               <AppNav />
             </div>

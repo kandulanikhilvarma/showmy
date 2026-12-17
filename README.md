@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/app/icon.svg" width="72" height="72" alt="ShowMy logo: a dot joined by a curved path to a ring" />
+  <img src="src/app/icon.svg" width="72" height="72" alt="ShowMy logo: a single-stroke lowercase s ending on a green dot" />
 </p>
 
 <h1 align="center">ShowMy</h1>
@@ -8,9 +8,9 @@
 
 <p align="center">
   <a href="https://github.com/kandulanikhilvarma/showmy/actions/workflows/ci.yml"><img src="https://github.com/kandulanikhilvarma/showmy/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/Next.js-16-15130f" alt="Next.js 16" />
-  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-2f5d4a" alt="Supabase" />
-  <img src="https://img.shields.io/badge/license-proprietary-c9431d" alt="Proprietary license" />
+  <img src="https://img.shields.io/badge/Next.js-16-2a2119" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-46622a" alt="Supabase" />
+  <img src="https://img.shields.io/badge/license-proprietary-9e4320" alt="Proprietary license" />
 </p>
 
 <p align="center">
@@ -19,9 +19,18 @@
   <a href="#founder">Founder</a>
 </p>
 
+<p align="center">
+  <a href="https://showmy.vercel.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.webp" />
+      <img src="docs/assets/hero-light.webp" width="900" alt="The ShowMy landing page: the headline Pick a direction. Your feed follows., a waitlist form, and a sample of today's five picks over a public-domain landscape painting" />
+    </picture>
+  </a>
+</p>
+
 ---
 
-ShowMy turns YouTube, podcasts and books into a short daily path toward who
+ShowMy turns YouTube, podcasts, books, free audiobooks and open research papers into a short daily path toward who
 you want to become. You choose a direction, such as becoming a founder,
 studying medicine, building habits, reading better books, understanding
 psychology or learning wildlife photography, and get **five picks a day**,
@@ -30,8 +39,9 @@ ordered from foundations to depth.
 An endless feed is ranked by what keeps you watching. A path is ranked by what
 moves you forward, and it ends.
 
-> **Status:** early access. The marketing site and waitlist are live. The web
-> app (sign-in, Today's five, shelf, progress) is designed and is the next build.
+> **Status:** early access. The landing page and waitlist are live. The signed-in
+> web app (Today's five, Explore, shelf, progress, settings) and an Expo phone
+> app in `apps/mobile` run on the same Supabase backend.
 
 ## Contents
 
@@ -58,6 +68,7 @@ moves you forward, and it ends.
 |------|---------|
 | **Path** | The direction you choose. Ten to start: Founder, Doctor, Daily habits, Better reading, Psychology, Wildlife photography, Design, Fitness, Investing, Writing. |
 | **Today's five** | Five videos, episodes or chapters a day, ordered basics → build → depth. |
+| **Explore** | The whole catalogue for your path, filtered by kind and stage, loading as you scroll. |
 | **Shelf** | Things you saved for later. |
 | **Progress** | What you finished, and how it adds up over weeks. |
 | **Off-path** | Content that doesn't serve your path. ShowMy hides it. |
@@ -72,11 +83,11 @@ no catalogue other apps can build on.
 |-------|--------|-----|
 | Framework | Next.js 16 (App Router, Cache Components) | Static landing page, server actions, one deploy |
 | UI | React 19, Tailwind CSS 4 | Tokens in CSS, no component library to ship |
-| Type | Newsreader + Hanken Grotesk via `next/font` | Self-hosted, subset, no layout shift |
+| Type | Geist + Geist Mono via `next/font` | Self-hosted, subset, no layout shift |
 | Data | Supabase Postgres with row-level security | Auth and storage for the app phase, RLS as the boundary |
 | Validation | Zod 4 | One schema per input, shared by server and tests |
-| Hosting | Vercel | Preview per pull request, cron for ingestion later |
-| Mobile (later) | Expo | Same Supabase backend |
+| Hosting | Vercel | Preview per pull request, nightly cron for the catalogue |
+| Mobile | Expo (`apps/mobile`) | Same Supabase backend and shared queries in `src/shared` |
 
 ## Getting started
 
@@ -91,7 +102,8 @@ npm run dev                  # http://localhost:3000
 Without Supabase values the site runs normally and the waitlist answers
 "The waitlist isn't open yet." To enable it, create a Supabase project, run
 [`supabase/migrations/0001_waitlist.sql`](supabase/migrations/0001_waitlist.sql),
-and fill in the two `NEXT_PUBLIC_SUPABASE_*` values.
+and fill in the two `NEXT_PUBLIC_SUPABASE_*` values. The signed-in app also needs
+the later migrations in `supabase/migrations/`, run in order.
 
 ## Architecture
 
@@ -105,15 +117,17 @@ flowchart LR
     AI["Search and answer engines"] -->|"robots.txt allows"| E
     AI --> L["/llms.txt<br/>JSON-LD graph"]
 
-    subgraph Next["Web app, next build"]
+    subgraph Next["Nightly catalogue refresh"]
       C["Cron route<br/>ingest per path"] --> YT["YouTube Data API"]
-      C --> PI["Podcast Index"]
+      C --> PI["Apple Podcasts search"]
       C --> OL["Open Library"]
+      C --> IA["Internet Archive<br/>audiobooks"]
+      C --> OA["OpenAlex papers"]
       C --> DB
     end
 ```
 
-### Waitlist, the only write path today
+### Waitlist, the public write path
 
 ```mermaid
 sequenceDiagram
@@ -144,7 +158,7 @@ cannot read.
 
 ### Today's five, how a feed becomes a path
 
-This is the next build, from the [spec](docs/superpowers/specs/2026-12-12-showmy-design.md#2-web-app-mvp-next).
+Built from the [spec](docs/superpowers/specs/2026-12-12-showmy-design.md#2-web-app-mvp-next).
 
 ```mermaid
 flowchart TD
@@ -165,8 +179,8 @@ flowchart TD
 
 ## Data model
 
-Today only `waitlist` exists. The rest is the app phase, all keyed on
-`auth.uid()` with row-level security.
+`waitlist` is the only table the anonymous role can write. Everything else is
+keyed on `auth.uid()` with row-level security.
 
 ```mermaid
 erDiagram
@@ -210,24 +224,22 @@ erDiagram
 ```text
 src/
   app/
-    layout.tsx            fonts, metadata, header and footer
-    page.tsx              landing page and JSON-LD graph
-    actions.ts            joinWaitlist server action
-    privacy/page.tsx      plain-language privacy page
+    layout.tsx            fonts, metadata, theme script
+    (site)/               landing page, privacy page, header and footer
+    (auth)/               magic-link sign-in
+    (app)/                today, explore, shelf, progress, settings, start
+    api/cron/ingest/      nightly catalogue refresh
     opengraph-image.tsx   generated 1200x630 social card
-    sitemap.ts robots.ts manifest.ts icon.svg
+    apple-icon.tsx icon.svg manifest.ts sitemap.ts robots.ts
     globals.css           design tokens and the few custom animations
   components/
     sections.tsx          every landing section, server-rendered
     path-demo.tsx         the hero demo, the only timed client component
-    waitlist-form.tsx     form with pending and error states
-    site-chrome.tsx       header and footer
+    app/                  signed-in UI: item card, explore feed, forms
     logo.tsx              mark and wordmark
-  lib/
-    site.ts               copy, paths, FAQ, founder links: one source
-    jsonld.ts             Organization, Person, WebSite, FAQPage graph
-    waitlist.ts           Zod schema, with waitlist.test.ts
-    supabase.ts           public client, null when not configured
+  lib/                    web-only: Supabase clients, ingest, site copy, JSON-LD
+  shared/                 queries, ranking and Zod schemas used by web and phone
+apps/mobile/              Expo phone app
 supabase/migrations/      numbered SQL, RLS in the same file
 public/llms.txt           product summary for AI crawlers
 docs/superpowers/specs/   design decisions
@@ -239,10 +251,9 @@ Full detail in [DESIGN.md](DESIGN.md).
 
 | | |
 |---|---|
-| **Display** | Newsreader with optical sizing; big headings end in an italic line in signal |
-| **Text** | Hanken Grotesk |
-| **Colour** | Oat `#f5f1ea` · Ink `#15130f` · Signal `#c9431d` for action · Moss `#2f5d4a` for progress · Night `#121614` for inverted bands |
-| **Logo** | A dot (you) joined by a curve to a ring (where you're going) |
+| **Type** | Geist SemiBold for headings, Geist for text, Geist Mono for labels |
+| **Colour** | Sand `#e9d7b8` · Paper `#f5f0e7` · Ink `#2a2119` · Moss `#46622a` for progress · Clay `#9e4320` for warnings · Dusk `#1f1814` for the footer |
+| **Logo** | A single-stroke lowercase "s" ending on a moss dot |
 | **Motion** | CSS only, stops under `prefers-reduced-motion` |
 | **Themes** | Light and dark follow the system |
 
@@ -262,18 +273,23 @@ Full detail in [DESIGN.md](DESIGN.md).
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `NEXT_PUBLIC_SITE_URL` | Production | Canonical origin for metadata, sitemap and OG |
-| `NEXT_PUBLIC_SUPABASE_URL` | For the waitlist | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | For the waitlist | Browser-safe key; RLS does the protecting |
+| `NEXT_PUBLIC_SUPABASE_URL` | Waitlist and app | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Waitlist and app | Browser-safe key; RLS does the protecting |
+| `SUPABASE_SECRET_KEY` | Catalogue refresh | Server-only; lets the nightly cron write items |
+| `CRON_SECRET` | Catalogue refresh | Bearer token Vercel Cron sends to `/api/cron/ingest` |
+| `YOUTUBE_API_KEY` | Optional | Adds YouTube videos |
+| `OPENALEX_API_KEY` | Optional | Adds open research papers |
 
-No secret key is used or stored. See [SECURITY.md](SECURITY.md).
+The secret key is only read by the cron route and never reaches the browser.
+See [SECURITY.md](SECURITY.md).
 
 ## Testing and CI
 
 ```bash
 npm run lint        # ESLint, Next config
 npm run typecheck   # route types, then tsc
-npm test            # node --test on src/lib/*.test.ts
-npm run build       # every route must prerender as static
+npm test            # node --test on src/lib and src/shared
+npm run build       # production build
 ```
 
 CI runs the same four steps on every push and pull request, then fails if a
@@ -282,11 +298,12 @@ non-template `.env` file or a secret-looking key is tracked.
 ## Roadmap
 
 - [x] Brand, landing page, waitlist, SEO and GEO
-- [ ] Supabase Auth (magic link, Google), path onboarding
-- [ ] Ingestion cron for YouTube, Podcast Index and Open Library
-- [ ] Today's five, shelf, progress
+- [x] Supabase Auth by magic link, path onboarding
+- [x] Nightly catalogue refresh: YouTube, podcasts, books, audiobooks, papers
+- [x] Today's five, Explore, shelf, progress
+- [x] Expo app on the same backend
+- [ ] Google sign-in
 - [ ] Sentry once there is server work worth watching
-- [ ] Expo app on the same backend
 - [ ] Ranking v2 from finish and skip signals
 
 ## Founder

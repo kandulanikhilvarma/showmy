@@ -41,7 +41,7 @@ export function WaitlistForm({ id, tone = "ink" }: { id: string; tone?: keyof ty
   return (
     <form action={action} className="@container w-full max-w-xl text-left">
       <div
-        className={`grid grid-cols-[1fr_auto] items-center gap-1 rounded-md p-1 @lg:grid-cols-[1fr_auto_auto] ${t.bar}`}
+        className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-md p-1 @lg:grid-cols-[minmax(0,1fr)_auto_auto] ${t.bar}`}
       >
         <label htmlFor={`${id}-email`} className="sr-only">
           Email address
@@ -62,7 +62,7 @@ export function WaitlistForm({ id, tone = "ink" }: { id: string; tone?: keyof ty
           id={`${id}-path`}
           name="path"
           defaultValue=""
-          className={`h-11 rounded-[4px] border-l bg-transparent px-3 text-sm focus:outline-none ${t.select}`}
+          className={`h-11 w-full min-w-0 truncate rounded-[4px] border-l bg-transparent px-3 text-sm focus:outline-none ${t.select}`}
         >
           <option value="" className="bg-card text-ink">
             Any path
