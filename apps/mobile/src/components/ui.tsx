@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -53,18 +53,36 @@ export function Screen({
   children,
   refreshing,
   onRefresh,
+  onNearEnd,
 }: {
   children: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
+  // Called when the reader scrolls within a screen or so of the bottom, or
+  // when the content is too short to scroll at all. Callers guard repeats.
+  onNearEnd?: () => void;
 }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const viewport = useRef(0);
+  const nearEnd = (contentHeight: number, scrolled: number) => {
+    if (onNearEnd && viewport.current > 0 && contentHeight - scrolled - viewport.current < 800) onNearEnd();
+  };
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.ground }}
       contentContainerStyle={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32 }]}
       keyboardShouldPersistTaps="handled"
+      scrollEventThrottle={onNearEnd ? 200 : undefined}
+      onLayout={(e) => {
+        viewport.current = e.nativeEvent.layout.height;
+      }}
+      onScroll={
+        onNearEnd
+          ? (e) => nearEnd(e.nativeEvent.contentSize.height, e.nativeEvent.contentOffset.y)
+          : undefined
+      }
+      onContentSizeChange={onNearEnd ? (_w, h) => nearEnd(h, 0) : undefined}
       refreshControl={
         onRefresh ? (
           <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.muted} />

@@ -2,6 +2,7 @@ import { getCalendars } from "expo-localization";
 import * as Linking from "expo-linking";
 import {
   deleteMyAccount,
+  loadExplore,
   loadProgress,
   loadSetup,
   loadShelf,
@@ -18,7 +19,7 @@ import { supabase } from "./supabase";
 // code the web app runs, so both build the same daily set for the same person
 // and day. Inputs are parsed with the shared Zod schemas before any write.
 
-export type { Item, Progress, Setup, ShelfItem, Status, TodayItem } from "@shared/daily.ts";
+export type { ExploreItem, Item, Progress, Setup, ShelfItem, Status, TodayItem } from "@shared/daily.ts";
 
 type Result = { ok: true } | { ok: false; message: string };
 
@@ -28,6 +29,8 @@ export function deviceTimeZone(): string {
 
 export const getSetup = (userId: string) => loadSetup(supabase(), userId);
 export const getToday = (userId: string, setup: Setup) => loadToday(supabase(), userId, setup);
+export const getExplorePage = (slug: string, page: number) =>
+  loadExplore(supabase(), { slug, kind: null, stage: null, page });
 export const getShelf = () => loadShelf(supabase());
 export const getProgress = (setup: Setup | null) => loadProgress(supabase(), setup);
 
